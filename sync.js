@@ -26,10 +26,14 @@ function mObj(b, l, r) {                       // поле за полем; як
 }
 function mArr(b = [], l = [], r = [], key, mEl) {
   const B = new Map(b.map(x => [key(x), x])), R = new Map(r.map(x => [key(x), x])), L = new Map(l.map(x => [key(x), x]));
-  const ids = r.map(key);
-  l.forEach((x, i) => {                          // нове з цього пристрою — після свого сусіда
-    const id = key(x); if (R.has(id)) return;
-    let at = 0; for (let j = i - 1; j >= 0; j--) { const p = ids.indexOf(key(l[j])); if (p >= 0) { at = p + 1; break; } }
+  // порядок: якщо його змінили лише на цьому пристрої (перетягування) — беремо свій, інакше — з хмари
+  const rel = (arr, ref) => { const S = new Set(ref.map(key)); return J(arr.map(key).filter(k => S.has(k))); }; // порядок лише спільних пунктів
+  const lOrderChanged = rel(l, b) !== rel(b, l), rOrderSame = rel(r, b) === rel(b, r);
+  const [pri, sec, PRI] = lOrderChanged && rOrderSame ? [l, r, L] : [r, l, R];
+  const ids = pri.map(key);
+  sec.forEach((x, i) => {                        // те, чого немає в основному порядку, — після свого сусіда
+    const id = key(x); if (PRI.has(id)) return;
+    let at = 0; for (let j = i - 1; j >= 0; j--) { const p = ids.indexOf(key(sec[j])); if (p >= 0) { at = p + 1; break; } }
     ids.splice(at, 0, id);
   });
   const out = [];
