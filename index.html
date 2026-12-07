@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Квести — список справ</title>
+<title>Quests Wanted</title>
 <meta name="claude:search" content="Списки справ з профілем гравця й архівом у стилі ігрового меню паузи: чорний фон, напівпрозорі бурштинові плашки, кутові дужки навколо вибраного, моноширинний шрифт. Головний екран показує всі списки з іконками категорій і прогресом, списки можна закріплювати нагорі й створювати нові; категорія обирається з каруселі десяти іконок. Усередині списку пункти редагуються на місці, мають ранг складності й дають XP з анімацією, що яскравіша для складніших завдань. To-do lists, gamified checklist, racing game menu UI.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
+<meta name="application-name" content="Quests Wanted">
+<meta name="apple-mobile-web-app-title" content="Quests Wanted">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,12 +75,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 @keyframes vl{from{opacity:0;transform:translateX(-28px) skewX(3deg)}}
 </style>
 <div class="wrap" id="wrap">
-<header class="hud" id="hud" role="button" tabindex="0" aria-label="Відкрити профіль">
+<header class="hud" id="hud" role="button" tabindex="0" data-ta="hudAria" aria-label="Відкрити профіль">
   <div class="lvbox" id="lvbox"><small>LVL</small><b id="lvl">1</b></div>
   <div class="hinfo">
     <div class="t" id="lvlName">Початківець</div>
     <div class="seg" id="seg"></div>
-    <div class="s"><span><b id="xpTxt">0/120 XP</b></span><span>Сьогодні <b id="today">0</b></span><span>Серія <b id="streak">0 днів</b></span></div>
+    <div class="s"><span><b id="xpTxt">0/120 XP</b></span><span><span data-t="today">Сьогодні</span> <b id="today">0</b></span><span><span data-t="streak">Серія</span> <b id="streak">0 днів</b></span></div>
   </div>
   <svg class="cloud ic" id="cloud" viewBox="0 0 24 24" hidden aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/><path class="cx" d="M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg>
   <svg class="hgo ic" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
@@ -97,6 +99,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .cmt{padding:8px 12px 6px;font-size:13px;font-weight:700;font-stretch:75%;color:var(--a);text-transform:uppercase;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
 .inst{display:flex;align-items:center;gap:12px;margin:0 6px 12px;padding:8px 8px 8px 14px;border:1px solid var(--a);box-shadow:var(--glow);font-size:13px}
 .inst button{flex:none;min-height:44px;padding:0 14px;background:var(--a);color:#120c03;font-weight:800;text-transform:uppercase;font-size:13px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;margin:0 6px 20px;border:1px solid var(--line)}
+.seg2 button{min-height:50px;font-weight:800;text-transform:uppercase;color:var(--dim)}
+.seg2 button[aria-pressed=true]{background:var(--scan),var(--band);color:#fff3d1;text-shadow:0 0 6px var(--a)}
 .sync{margin:0 6px;padding:14px;background:var(--scan),linear-gradient(90deg,#1a1205,#0b0803);border-left:3px solid var(--a)}
 .sync p{margin:0 0 12px;color:var(--dim);font-size:14px}
 .acc{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -186,10 +191,10 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .note{font-size:13px;color:#7d6842;padding:14px 8px}
 </style>
 <section class="view" id="home">
-  <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div><div class="htitle">Мої списки</div><button class="hb" id="viewT" aria-label="Вигляд списків"></button></div>
-  <div class="inst" id="instBar" hidden><span>Встанови «Квести» як застосунок — з іконкою і без браузера.</span><button id="instBtn">Встановити</button></div>
+  <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div><div class="htitle" data-t="myLists">Мої списки</div><button class="hb" id="viewT" aria-label="Вигляд списків"></button></div>
+  <div class="inst" id="instBar" hidden><span data-t="instTxt">Встанови Quests Wanted як застосунок — з іконкою і без браузера.</span><button id="instBtn" data-t="instBtn">Встановити</button></div>
   <ul class="lists" id="lists"></ul>
-  <p class="note" id="homeNote">Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.</p>
+  <p class="note" id="homeNote" data-t="homeNote">Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.</p>
 </section>
 
 <style>
@@ -237,14 +242,14 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 </style>
 <section class="view" id="listv" hidden>
 <main class="card" id="card">
-  <div class="head"><button class="hico" id="catBtn" aria-label="Категорія списку"></button><textarea class="title" id="title" rows="1" maxlength="80" placeholder="Назва списку" aria-label="Назва списку"></textarea><button class="hb" id="pinL" aria-label="Закріпити список"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg></button><button class="hb" id="moreL" aria-label="Дії зі списком" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
+  <div class="head"><button class="hico" id="catBtn" data-ta="catAria" aria-label="Категорія списку"></button><textarea class="title" id="title" rows="1" maxlength="80" data-tp="titlePh" data-ta="titlePh" placeholder="Назва списку" aria-label="Назва списку"></textarea><button class="hb" id="pinL" data-ta="pinList" aria-label="Закріпити список"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg></button><button class="hb" id="moreL" data-ta="moreAria" aria-label="Дії зі списком" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
     <div class="menu" id="menuL" role="menu" hidden>
-      <button role="menuitem" id="archL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="archTxt">Архівувати</span></button>
-      <button role="menuitem" id="delL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Видалити список</span></button>
+      <button role="menuitem" id="archL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="archTxt" data-t="archive">Архівувати</span></button>
+      <button role="menuitem" id="delL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span data-t="delList">Видалити список</span></button>
     </div></div>
-  <div class="archn" id="archN" hidden><span>Список в архіві</span><button id="unarchL">Повернути</button></div>
+  <div class="archn" id="archN" hidden><span data-t="inArchive">Список в архіві</span><button id="unarchL" data-t="restore">Повернути</button></div>
   <ul class="list" id="act"></ul>
-  <button class="add" id="add"><span>+</span>Новий квест</button>
+  <button class="add" id="add"><span>+</span><b data-t="newQuest" style="font-weight:inherit">Новий квест</b></button>
   <div id="doneWrap">
     <button class="dtog" id="dtog" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span id="dcount">Виконано: 0</span></button>
     <ul class="list done" id="done"></ul>
@@ -262,13 +267,13 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .tile.big small{font-size:15px;color:var(--ink)}
 .chart{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:180px;align-items:end;margin:10px 6px 0;padding:0 2px;border-bottom:2px solid var(--line);touch-action:pan-y;cursor:crosshair;background:repeating-linear-gradient(0deg,#0000 0 44px,#3b2d1455 44px 45px)}
 .col{height:100%;display:flex;align-items:flex-end;position:relative}
-.stk{width:100%;display:flex;flex-direction:column-reverse;transform:skewX(-8deg);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--d)*18ms);transition:filter .15s}
+.stk{width:100%;display:flex;flex-direction:column-reverse;transform:skewX(-3deg);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--d)*18ms);transition:filter .15s}
 .stk i{display:block;min-height:3px}
 .s1{background:#c48a2c}.s2{background:var(--a2)}.s3{background:var(--hot);box-shadow:0 0 6px var(--hot)}
 .stk.z{height:3px;background:#2a1e0b}
 .col.sel .stk{filter:brightness(1.5) drop-shadow(0 0 6px var(--a))}
 .col.sel::after{content:"";position:absolute;left:50%;bottom:-11px;width:8px;height:8px;margin-left:-4px;background:var(--a);transform:rotate(45deg)}
-@keyframes grow{from{transform:skewX(-8deg) scaleY(0)}}
+@keyframes grow{from{transform:skewX(-3deg) scaleY(0)}}
 .axis{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:12px 6px 0}
 .dinfo{margin:10px 6px 0;padding:10px 12px;background:var(--scan),var(--band);font-weight:700;color:#fff3d1;text-shadow:0 0 6px var(--a);min-height:44px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 6px 0;font-size:13px;color:var(--dim)}
@@ -284,9 +289,11 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 @keyframes wg{from{width:0}}
 </style>
 <section class="view" id="prof" hidden>
-  <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div class="htitle">Профіль гравця</div></div>
+  <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div class="htitle" data-t="profileTitle">Профіль гравця</div></div>
   <div id="profBody"></div>
   <div id="syncBox"></div>
+  <div class="sec" data-t="langH">Мова · Language</div>
+  <div class="seg2" id="langSw"><button data-lang="uk">Українська</button><button data-lang="en">English</button></div>
 </section>
 </div>
 
@@ -301,23 +308,23 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .snack button{color:var(--a);font-weight:800;min-height:40px;padding:0 10px;text-transform:uppercase}
 </style>
 <div class="dock"><div class="bar2"><button class="key" id="dockBtn"><kbd>+</kbd><span id="dockTxt">Новий список</span></button><div class="ctx" id="ctx"></div></div></div>
-<div class="sheet choose" id="choose" role="dialog" aria-label="Який прогрес залишити">
+<div class="sheet choose" id="choose" role="dialog" data-ta="cloudHas" aria-label="У хмарі вже є прогрес">
   <div class="cpanel br">
-    <div class="cband">У хмарі вже є прогрес</div>
-    <p class="chp">Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?</p>
-    <button class="chb" data-c="merge"><b>Об’єднати (радимо)</b><span>Списки з обох місць, досвід складеться.</span></button>
-    <button class="chb" data-c="cloud"><b>Взяти з хмари</b><span id="chCloud"></span><small>Дані з цього пристрою буде замінено.</small></button>
-    <button class="chb" data-c="local"><b>Залишити з цього пристрою</b><span id="chLocal"></span><small>Дані в хмарі буде замінено.</small></button>
+    <div class="cband" data-t="cloudHas">У хмарі вже є прогрес</div>
+    <p class="chp" data-t="chooseP">Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?</p>
+    <button class="chb" data-c="merge"><b data-t="merge">Об’єднати (радимо)</b><span data-t="mergeSub">Списки з обох місць, досвід складеться.</span></button>
+    <button class="chb" data-c="cloud"><b data-t="takeCloud">Взяти з хмари</b><span id="chCloud"></span><small data-t="takeCloudSub">Дані з цього пристрою буде замінено.</small></button>
+    <button class="chb" data-c="local"><b data-t="keepLocal">Залишити з цього пристрою</b><span id="chLocal"></span><small data-t="keepLocalSub">Дані в хмарі буде замінено.</small></button>
   </div>
 </div>
 <div class="cmback" id="cmBack" hidden></div>
 <div class="menu cmenu" id="cMenu" role="menu" hidden>
   <div class="cmt" id="cmT"></div>
-  <button role="menuitem" data-a="pin" id="cmPin"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg><span id="cmPinT">Закріпити нагорі</span></button>
-  <button role="menuitem" data-a="arch"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="cmArchT">Архівувати</span></button>
-  <button role="menuitem" data-a="del" class="danger"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Видалити список</span></button>
+  <button role="menuitem" data-a="pin" id="cmPin"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg><span id="cmPinT" data-t="pinTop">Закріпити нагорі</span></button>
+  <button role="menuitem" data-a="arch"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="cmArchT" data-t="archive">Архівувати</span></button>
+  <button role="menuitem" data-a="del" class="danger"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span data-t="delList">Видалити список</span></button>
 </div>
-<div class="snack" id="snack"><span id="snackT">Квест видалено</span><button id="undo">Скасувати</button></div>
+<div class="snack" id="snack"><span id="snackT"></span><button id="undo" data-t="undo">Скасувати</button></div>
 
 <style>
 /* --- вибір категорії: карусель як у меню паузи --- */
@@ -338,11 +345,11 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .clabel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--scan),var(--band);padding:4px 6px 4px 14px;font-weight:700;color:#fff3d1;text-shadow:0 0 6px var(--a)}
 .clabel button{min-height:44px;padding:0 12px;font-weight:800;text-transform:uppercase;color:#120c03;background:#ffd27a;font-size:13px}
 </style>
-<div class="sheet" id="sheet" role="dialog" aria-label="Категорія списку">
+<div class="sheet" id="sheet" role="dialog" data-ta="catAria" aria-label="Категорія списку">
   <div class="cpanel br" id="cpanel">
-    <div class="cband">Категорія</div>
-    <div class="crow"><button class="arr" id="cPrev" aria-label="Попередня"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cscroll" id="cats"></div><button class="arr" id="cNext" aria-label="Наступна"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    <div class="clabel"><span id="cLabel">Головний квест</span><button id="cOk">Обрати</button></div>
+    <div class="cband" data-t="category">Категорія</div>
+    <div class="crow"><button class="arr" id="cPrev" data-ta="prev" aria-label="Попередня"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cscroll" id="cats"></div><button class="arr" id="cNext" data-ta="next" aria-label="Наступна"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="clabel"><span id="cLabel">Головний квест</span><button id="cOk" data-t="select">Обрати</button></div>
   </div>
 </div>
 
@@ -386,15 +393,85 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .lvup b{display:block;font-size:20px;font-weight:800;text-transform:uppercase;color:#fff3d1;text-shadow:0 0 8px var(--a)}
 .lvup span{font-size:13px;font-weight:600;color:#fff3d1}
 </style>
-<div class="boss" id="boss" role="dialog" aria-label="Бос переможений"><div class="cops"></div><div class="wave"></div>
-  <div class="bband br"><div class="in"><h3>Бос переможений</h3><p id="bName"></p></div><div class="bxp" id="bXp">+0</div></div>
-  <div class="bskip">торкнись, щоб продовжити</div></div>
-<div class="lvup br" id="lvup"><div class="in"><b id="lvupT">Новий рівень 2</b><span id="lvupS"></span></div></div>
+<div class="boss" id="boss" role="dialog" data-ta="bossWin" aria-label="Бос переможений"><div class="cops"></div><div class="wave"></div>
+  <div class="bband br"><div class="in"><h3 data-t="bossWin">Бос переможений</h3><p id="bName"></p></div><div class="bxp" id="bXp">+0</div></div>
+  <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
+<div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
 <script>
 {
-const XP={1:10,2:25,3:50}, RN={1:'Звичайний',2:'Складний',3:'Бос'};
-const TITLES=['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'];
+const XP={1:10,2:25,3:50};
+/* ---- мови ---- */
+let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v==='en')return v}catch(e){}return /^uk/i.test(navigator.language||'')?'uk':'en'})();
+const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
+const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
+const DICT={
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+  instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
+  homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
+  catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
+  inArchive:'Список в архіві',restore:'Повернути',newQuest:'Новий квест',profileTitle:'Профіль гравця',newList:'Новий список',back:'Назад',
+  cloudHas:'У хмарі вже є прогрес',chooseP:'Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?',
+  merge:'Об’єднати (радимо)',mergeSub:'Списки з обох місць, досвід складеться.',takeCloud:'Взяти з хмари',takeCloudSub:'Дані з цього пристрою буде замінено.',
+  keepLocal:'Залишити з цього пристрою',keepLocalSub:'Дані в хмарі буде замінено.',pinTop:'Закріпити нагорі',unpin:'Відкріпити',pinList:'Закріпити список',unpinList:'Відкріпити список',
+  undo:'Скасувати',category:'Категорія',prev:'Попередня',next:'Наступна',select:'Обрати',bossWin:'Бос переможений',tapCont:'торкнись, щоб продовжити',
+  days:n=>n+' '+pl(n,['день','дні','днів']),listsN:n=>'Списків: '+n,levelXp:(l,x)=>`Рівень ${l} · ${x} XP`,done:'Виконано',pickQuest:'Обери квест',
+  untitled:'Без назви',sample:'[приклад]',open:t=>'Відкрити '+t,more:n=>'+ ще '+n,allDone:'Усе виконано',empty:'Порожньо',showList:'Показати списком',showPv:'Показати прев’ю',
+  allArch:'Усі списки в архіві.',noLists:'Жодного списку.',tapNew:' Натисни «Новий список» унизу.',pinned:'Закріплені',allLists:'Усі списки',archN:n=>'Архів: '+n,
+  snRestored:'Список повернуто',snArchived:'Список в архіві',snDeleted:'Список видалено',snQuestDel:'Квест видалено',
+  dlab:(d,m)=>d+' '+m,done30:n=>pl(n,QFS.uk)+' виконано за останні 30 днів',xp30:'XP за 30 днів',act30:'активних днів із 30',retro:'Ретроспектива · 30 днів',
+  chartAria:n=>'Виконані квести по днях за останні 30 днів, усього '+n,todayL:'сьогодні',lg1:'звичайні',lg2:'складні',lg3:'боси',
+  histEmpty:'Тут з’явиться твоя історія — виконай перший квест.',byRank:'За рангом',byCat:'За категоріями',allTime:'За весь час',
+  doneAll:n=>pl(n,QFS.uk)+' виконано',xpEarned:'XP зароблено',bestStreak:'найкраща серія, днів',bossesDef:'босів переможено',
+  bestDay:(lab,n,x)=>`Найкращий день місяця: ${lab} — ${n} ${pl(n,QFS.uk)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.uk),
+  markUndone:'Позначити невиконаним',complete:'Виконати',itemAria:'Пункт списку',rank:'Ранг',del:'Видалити',
+  trackClear:'Траса чиста. Усі квести виконано.',emptyList:'Порожньо. Додай перший квест.',doneN:n=>'Виконано: '+n,newLevel:n=>'Новий рівень '+n,titleL:t=>'Звання: '+t,
+  st:{local:'Лише на цьому пристрої',saving:'Зберігаю в хмару…',synced:'Синхронізовано',offline:'Офлайн — синхронізую, щойно з’явиться мережа',error:'Помилка синхронізації'},
+  summary:(n,l,q)=>`${n} ${pl(n,['список','списки','списків'])} · рівень ${l} · ${q} ${pl(q,QFS.uk)}`,
+  sync:'Синхронізація',gacc:'Google-акаунт',signOut:'Вийти з акаунта',signIn:'Увійти через Google',
+  syncP:'Зараз списки зберігаються лише на цьому пристрої. Увійди через Google — і вони будуть у хмарі та на всіх твоїх пристроях.',langH:'Мова · Language',
+  ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
+  mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
+  cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Гараж','Ідеї']},
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',today:'Today',streak:'Streak',myLists:'My lists',
+  instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
+  homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
+  catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
+  inArchive:'This list is archived',restore:'Restore',newQuest:'New quest',profileTitle:'Player profile',newList:'New list',back:'Back',
+  cloudHas:'Progress already in the cloud',chooseP:'This account already has saved lists. What should happen to the progress on this device?',
+  merge:'Merge (recommended)',mergeSub:'Lists from both places; XP adds up.',takeCloud:'Use the cloud',takeCloudSub:'Data on this device will be replaced.',
+  keepLocal:'Keep this device',keepLocalSub:'Data in the cloud will be replaced.',pinTop:'Pin to top',unpin:'Unpin',pinList:'Pin list',unpinList:'Unpin list',
+  undo:'Undo',category:'Category',prev:'Previous',next:'Next',select:'Select',bossWin:'Boss defeated',tapCont:'tap to continue',
+  days:n=>n+' '+pl(n,['day','days']),listsN:n=>'Lists: '+n,levelXp:(l,x)=>`Level ${l} · ${x} XP`,done:'Done',pickQuest:'Pick a quest',
+  untitled:'Untitled',sample:'[sample]',open:t=>'Open '+t,more:n=>'+ '+n+' more',allDone:'All done',empty:'Empty',showList:'Show as list',showPv:'Show previews',
+  allArch:'All lists are archived.',noLists:'No lists yet.',tapNew:' Tap “New list” below.',pinned:'Pinned',allLists:'All lists',archN:n=>'Archive: '+n,
+  snRestored:'List restored',snArchived:'List archived',snDeleted:'List deleted',snQuestDel:'Quest deleted',
+  dlab:(d,m)=>m+' '+d,done30:n=>pl(n,QFS.en)+' completed in the last 30 days',xp30:'XP in 30 days',act30:'active days of 30',retro:'Last 30 days',
+  chartAria:n=>'Quests completed per day over the last 30 days, '+n+' in total',todayL:'today',lg1:'normal',lg2:'hard',lg3:'bosses',
+  histEmpty:'Your history will show up here — complete your first quest.',byRank:'By rank',byCat:'By category',allTime:'All time',
+  doneAll:n=>pl(n,QFS.en)+' completed',xpEarned:'XP earned',bestStreak:'best streak, days',bossesDef:'bosses defeated',
+  bestDay:(lab,n,x)=>`Best day this month: ${lab} — ${n} ${pl(n,QFS.en)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.en),
+  markUndone:'Mark as not done',complete:'Complete',itemAria:'List item',rank:'Rank',del:'Delete',
+  trackClear:'Track clear. All quests done.',emptyList:'Empty. Add your first quest.',doneN:n=>'Done: '+n,newLevel:n=>'Level '+n+'!',titleL:t=>'New title: '+t,
+  st:{local:'Only on this device',saving:'Saving to the cloud…',synced:'Synced',offline:'Offline — will sync once you’re back online',error:'Sync error'},
+  summary:(n,l,q)=>`${n} ${pl(n,['list','lists'])} · level ${l} · ${q} ${pl(q,QFS.en)}`,
+  sync:'Sync',gacc:'Google account',signOut:'Sign out',signIn:'Sign in with Google',
+  syncP:'Right now your lists live only on this device. Sign in with Google to keep them in the cloud and on all your devices.',langH:'Мова · Language',
+  ranks:['Normal','Hard','Boss'],titles:['Rookie','Street racer','Night rider','Traffic menace','Untouchable','Drift master','King of the road','City legend','Most Wanted'],
+  mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  cats:['Main quest','Shopping','Travel','Chores','Work','Sport','Study','Health','Garage','Ideas']}
+};
+const T=(k,...a)=>{const v=DICT[LANG][k];return typeof v==='function'?v(...a):v};
+let RN,TITLES,MON,QF;
+function setLangData(){const D=DICT[LANG];RN={1:D.ranks[0],2:D.ranks[1],3:D.ranks[2]};TITLES=D.titles;MON=D.mon;QF=QFS[LANG];try{CATS.forEach((c,i)=>c.n=D.cats[i])}catch(e){}}
+setLangData();
+/* приклади списків обома мовами (за id) — поки список не чіпали, він перекладається разом з мовою */
+const SAMPLE_TX={
+ uk:{l1:'Справи на тиждень',l2:'Покупки',l3:'Відпустка в Карпатах',i11:'Пробіжка 5 км',i12:'Відповісти на листи',i13:'Здати квартальний звіт',i14:'Купити продукти',i15:'Прочитати 20 сторінок',
+  i21:'Молоко',i22:'Хліб',i23:'Кава в зернах',i24:'Подарунок мамі',i31:'Забронювати житло',i32:'Купити квитки на потяг',i33:'Зібрати рюкзак',i34:'Оформити страховку'},
+ en:{l1:'This week',l2:'Groceries',l3:'Weekend in the mountains',i11:'Run 5 km',i12:'Reply to emails',i13:'Submit the quarterly report',i14:'Buy groceries',i15:'Read 20 pages',
+  i21:'Milk',i22:'Bread',i23:'Coffee beans',i24:'Gift for mom',i31:'Book a place to stay',i32:'Buy train tickets',i33:'Pack the backpack',i34:'Get travel insurance'}};
+const trSamples=()=>{const M=SAMPLE_TX[LANG];let ch=false;S.lists.forEach(l=>{if(!l.sample)return;if(M['l'+l.id]&&l.title!==M['l'+l.id]){l.title=M['l'+l.id];ch=true}l.items.forEach(i=>{const v=M['i'+i.id];if(v&&i.t!==v){i.t=v;ch=true}})});return ch};
 const need=l=>80+l*40;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,6 +494,7 @@ const CATS=[
  {k:'car',n:'Гараж',s:'<path d="M4 15l1.8-5.2A2 2 0 0 1 7.7 8.5h8.6a2 2 0 0 1 1.9 1.3L20 15"/><rect x="3" y="15" width="18" height="4" rx="1"/><path d="M6 19v2M18 19v2"/>'},
  {k:'ideas',n:'Ідеї',s:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'}];
 const cat=k=>CATS.find(c=>c.k===k)||CATS[0];
+setLangData();
 $('seg').innerHTML='<i></i>'.repeat(20);
 
 /* ---- дані (з перенесенням старого списку) ---- */
@@ -433,6 +511,7 @@ if(!S||!Array.isArray(S.lists)){
     {id:11,t:'Пробіжка 5 км',r:2,done:false},{id:12,t:'Відповісти на листи',r:1,done:false},{id:13,t:'Здати квартальний звіт',r:3,done:false},
     {id:14,t:'Купити продукти',r:1,done:false},{id:15,t:'Прочитати 20 сторінок',r:1,done:true}]});
   S.lists.push(...SAMPLES);
+  trSamples();
 }
 if(!Array.isArray(S.log)){S.log=[];S.lists.forEach(l=>l.items.forEach(i=>{if(i.done&&i.day)S.log.push({id:i.id,lid:l.id,d:i.day,r:i.r,c:l.cat})}))}
 const store=()=>{try{localStorage.setItem('quests-v2',JSON.stringify(S))}catch(e){}};
@@ -444,7 +523,7 @@ const items=()=>curL()?.items||[];
 /* ---- HUD ---- */
 function lv(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,rest:xp,n:need(l)}}
 function streak(){const set=new Set(S.days);let d=new Date(),n=0;if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
-const plural=s=>s+' '+(s%10===1&&s%100!==11?'день':s%10>=2&&s%10<=4&&(s%100<10||s%100>=20)?'дні':'днів');
+const plural=n=>T('days',n);
 const title=l=>TITLES[Math.min(l-1,TITLES.length-1)];
 function hud(){
   const {l,rest,n}=lv(S.xp),on=Math.floor(rest/n*20);
@@ -455,9 +534,9 @@ function hud(){
   $('streak').textContent=plural(streak());
 }
 function ctx(){
-  if(view==='home'){$('ctx').textContent='Списків: '+S.lists.filter(l=>!l.archived).length;return}
-  if(view==='profile'){$('ctx').textContent='Рівень '+lv(S.xp).l+' · '+S.xp+' XP';return}
-  const it=items().find(i=>i.id===active);$('ctx').textContent=it?(it.done?'Виконано':RN[it.r]+' · +'+XP[it.r]+' XP'):'Обери квест';
+  if(view==='home'){$('ctx').textContent=T('listsN',S.lists.filter(l=>!l.archived).length);return}
+  if(view==='profile'){$('ctx').textContent=T('levelXp',lv(S.xp).l,S.xp);return}
+  const it=items().find(i=>i.id===active);$('ctx').textContent=it?(it.done?T('done'):RN[it.r]+' · +'+XP[it.r]+' XP'):T('pickQuest');
 }
 
 /* ---- головний екран ---- */
@@ -466,16 +545,16 @@ const VIEW_GRID='<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7"
 const VIEW_LIST='<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/></svg>';
 function card(l,i){
   const a=l.items.filter(x=>!x.done),d=l.items.length-a.length,on=l.items.length?Math.round(d/l.items.length*10):0;
-  const t=esc(l.title||'Без назви'),meta=`${cat(l.cat).n} · ${d}/${l.items.length}${l.sample?' · [приклад]':''}`;
-  const btn=l.archived?`<button class="pinb unarch" aria-label="Повернути з архіву">${UNARCH}</button>`:`<button class="pinb" aria-pressed="${!!l.pinned}" aria-label="${l.pinned?'Відкріпити':'Закріпити нагорі'}">${PIN}</button>`;
+  const t=esc(l.title||T('untitled')),meta=`${cat(l.cat).n} · ${d}/${l.items.length}${l.sample?' · '+T('sample'):''}`;
+  const btn=l.archived?`<button class="pinb unarch" aria-label="${T('unarchive')}">${UNARCH}</button>`:`<button class="pinb" aria-pressed="${!!l.pinned}" aria-label="${l.pinned?T('unpin'):T('pinTop')}">${PIN}</button>`;
   const cls=`lc${l.pinned?' pinned':''}${l.archived?' arch':''}${homeView==='grid'?' pv':''}`;
   if(homeView==='grid'){
     const items=a.slice(0,5).map(x=>`<span class="pvi"><i></i><b>${esc(x.t||'…')}</b>${x.r>1?`<span class="mark chev r${x.r}">${CHEV}</span>`:''}</span>`).join('');
-    return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="Відкрити ${t}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="lt">${t}</span></span>`+
-      (a.length?`<span class="pvl">${items}</span>${a.length>5?`<span class="pvm">+ ще ${a.length-5}</span>`:''}`:`<span class="pve">${l.items.length?'Усе виконано':'Порожньо'}</span>`)+
+    return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="lt">${t}</span></span>`+
+      (a.length?`<span class="pvl">${items}</span>${a.length>5?`<span class="pvm">${T('more',a.length-5)}</span>`:''}`:`<span class="pve">${l.items.length?T('allDone'):T('empty')}</span>`)+
       `<span class="lm">${meta}</span></button>${btn}</li>`;
   }
-  return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="Відкрити ${t}"><span class="ico">${ICO(cat(l.cat).s)}</span><span class="lx"><span class="lt">${t}</span><span class="lm">${meta}</span><span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span></span></button>${btn}</li>`;
+  return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="ico">${ICO(cat(l.cat).s)}</span><span class="lx"><span class="lt">${t}</span><span class="lm">${meta}</span><span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span></span></button>${btn}</li>`;
 }
 $('viewT').onclick=()=>{homeView=homeView==='grid'?'list':'grid';try{localStorage.setItem('quests-homeview',homeView)}catch(e){}buzz(8);renderHome();replay($('viewT'),'pop')};
 function renderHome(){
@@ -483,11 +562,11 @@ function renderHome(){
   const pin=live.filter(l=>l.pinned).sort((a,b)=>b.pinAt-a.pinAt),rest=live.filter(l=>!l.pinned).sort((a,b)=>b.created-a.created);
   let i=0;
   $('lists').classList.toggle('grid',homeView==='grid');
-  $('viewT').innerHTML=homeView==='grid'?VIEW_LIST:VIEW_GRID;$('viewT').setAttribute('aria-label',homeView==='grid'?'Показати списком':'Показати прев’ю');
-  $('lists').innerHTML=(!live.length?'<li class="empty span">'+(arch.length?'Усі списки в архіві.':'Жодного списку.')+' Натисни «Новий список» унизу.</li>':
-    (pin.length?'<li class="sec span">Закріплені</li>'+pin.map(l=>card(l,i++)).join(''):'')+
-    (rest.length?(pin.length?'<li class="sec span">Усі списки</li>':'')+rest.map(l=>card(l,i++)).join(''):''))+
-    (arch.length?`<li class="span"><button class="dtog atog" aria-expanded="${!!S.archOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span>Архів: ${arch.length}</span></button></li>`+(S.archOpen?arch.map(l=>card(l,i++)).join(''):''):'');
+  $('viewT').innerHTML=homeView==='grid'?VIEW_LIST:VIEW_GRID;$('viewT').setAttribute('aria-label',homeView==='grid'?T('showList'):T('showPv'));
+  $('lists').innerHTML=(!live.length?'<li class="empty span">'+(arch.length?T('allArch'):T('noLists'))+T('tapNew')+'</li>':
+    (pin.length?'<li class="sec span">'+T('pinned')+'</li>'+pin.map(l=>card(l,i++)).join(''):'')+
+    (rest.length?(pin.length?'<li class="sec span">'+T('allLists')+'</li>':'')+rest.map(l=>card(l,i++)).join(''):''))+
+    (arch.length?`<li class="span"><button class="dtog atog" aria-expanded="${!!S.archOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span>${T('archN',arch.length)}</span></button></li>`+(S.archOpen?arch.map(l=>card(l,i++)).join(''):''):'');
   $('homeNote').hidden=!S.lists.some(l=>l.sample);
   hud();ctx();
 }
@@ -504,19 +583,19 @@ function pinList(l,btn){
 function unarchList(l){
   l.archived=false;save();buzz(10);flip(renderHome);const c=document.querySelector(`.lc[data-id="${l.id}"]`);
   if(c){sparks(...centre(c.querySelector('.ico')),14,40,['#ffb02e','#ffd27a']);c.animate([{boxShadow:'0 0 0 #0000'},{boxShadow:'0 0 24px #ffb02e'},{boxShadow:'0 0 0 #0000'}],{duration:700})}
-  showSnack('Список повернуто',()=>{l.archived=true;save();if(view==='home')flip(renderHome)});
+  showSnack(T('snRestored'),()=>{l.archived=true;save();if(view==='home')flip(renderHome)});
 }
 function archList(l){
   const c=document.querySelector(`.lc[data-id="${l.id}"]`);
   const go=()=>{l.archived=true;l.pinned=false;l.archAt=Date.now();l.sample=false;save();flip(renderHome);setTimeout(()=>replay(document.querySelector('.atog'),'hint2'),100)};
   buzz([10,30,10]);if(c)c.animate([{transform:'none'},{transform:'translateY(14px) scale(.9)',opacity:0}],{duration:260,easing:'ease-in'}).onfinish=go;else go();
-  showSnack('Список в архіві',()=>{l.archived=false;save();if(view==='home')flip(renderHome)});
+  showSnack(T('snArchived'),()=>{l.archived=false;save();if(view==='home')flip(renderHome)});
 }
 function delList(l){
   const i=S.lists.indexOf(l),c=document.querySelector(`.lc[data-id="${l.id}"]`);
   const go=()=>{S.lists.splice(S.lists.indexOf(l),1);save();flip(renderHome)};
   buzz([10,40,10]);if(c)c.animate([{transform:'none'},{transform:'translateX(-40px) skewX(10deg)',opacity:0}],{duration:260,easing:'ease-in'}).onfinish=go;else go();
-  showSnack('Список видалено',()=>{S.lists.splice(Math.min(i,S.lists.length),0,l);save();if(view==='home')flip(renderHome)});
+  showSnack(T('snDeleted'),()=>{S.lists.splice(Math.min(i,S.lists.length),0,l);save();if(view==='home')flip(renderHome)});
 }
 let lpFired=false;
 $('lists').addEventListener('click',e=>{
@@ -542,9 +621,9 @@ addEventListener('scroll',lpCancel,{passive:true});
 $('lists').addEventListener('contextmenu',e=>{const c=e.target.closest('.lc');if(!c)return;e.preventDefault();lpCancel();if(!$('cMenu').hidden)return;lpFired=true;openCM(c)});
 function openCM(c){
   const l=S.lists.find(x=>x.id==c.dataset.id);if(!l)return;cmList=l;buzz(18);
-  $('cmT').textContent=l.title||'Без назви';
-  $('cmPin').hidden=!!l.archived;$('cmPinT').textContent=l.pinned?'Відкріпити':'Закріпити нагорі';
-  $('cmArchT').textContent=l.archived?'Повернути з архіву':'Архівувати';
+  $('cmT').textContent=l.title||T('untitled');
+  $('cmPin').hidden=!!l.archived;$('cmPinT').textContent=l.pinned?T('unpin'):T('pinTop');
+  $('cmArchT').textContent=l.archived?T('unarchive'):T('archive');
   c.classList.add('held');$('cmBack').hidden=false;const m=$('cMenu');m.hidden=false;
   const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   let top=r.bottom+8;if(top+h>innerHeight-86)top=r.top-h-8;if(top<10)top=Math.max(10,(innerHeight-h)/2);
@@ -570,7 +649,7 @@ function route(h,dir){
   $('home').hidden=nv!=='home';$('listv').hidden=nv!=='list';$('prof').hidden=nv!=='profile';
   const v=$(nv==='list'?'listv':nv==='profile'?'prof':'home');v.classList.remove('fromR','fromL');void v.offsetWidth;v.classList.add(dir||(nv==='home'?'fromL':'fromR'));
   $('hud').classList.toggle('inprof',nv==='profile');
-  $('dockBtn').querySelector('kbd').textContent=nv==='home'?'+':'Esc';$('dockTxt').textContent=nv==='home'?'Новий список':'Назад';
+  $('dockBtn').querySelector('kbd').textContent=nv==='home'?'+':'Esc';$('dockTxt').textContent=nv==='home'?T('newList'):T('back');
   if(l){$('title').value=l.title;headL();render();fit($('title'))}else if(nv==='home'&&kbd&&from!=null){renderHome();setTimeout(()=>document.querySelector(`.lc[data-id="${from}"] .lopen`)?.focus({preventScroll:true}),50)}else if(nv==='profile'){hud();ctx();renderProfile()}else renderHome();
   scrollTo(0,0);
 }
@@ -597,7 +676,7 @@ function newList(){
 }
 
 /* ---- шапка списку ---- */
-function headL(){const l=curL();$('catBtn').innerHTML=ICO(cat(l.cat).s);$('archN').hidden=!l.archived;$('pinL').hidden=!!l.archived;$('archTxt').textContent=l.archived?'Повернути з архіву':'Архівувати';$('pinL').setAttribute('aria-pressed',!!l.pinned);$('pinL').setAttribute('aria-label',l.pinned?'Відкріпити список':'Закріпити список')}
+function headL(){const l=curL();$('catBtn').innerHTML=ICO(cat(l.cat).s);$('archN').hidden=!l.archived;$('pinL').hidden=!!l.archived;$('archTxt').textContent=l.archived?T('unarchive'):T('archive');$('pinL').setAttribute('aria-pressed',!!l.pinned);$('pinL').setAttribute('aria-label',l.pinned?T('unpinList'):T('pinList'))}
 $('catBtn').onclick=()=>openPicker(curL().cat);
 $('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save();headL();replay($('pinL'),'pop');buzz(10);if(l.pinned)sparks(...centre($('pinL')),10,30,['#ffd27a','#ffb02e'])};
 function closeMenu(){$('menuL').hidden=true;$('moreL').setAttribute('aria-expanded','false')}
@@ -608,12 +687,12 @@ $('unarchL').onclick=unarchive;
 $('archL').onclick=()=>{
   closeMenu();const l=curL();if(l.archived){unarchive();return}
   l.archived=true;l.pinned=false;l.archAt=Date.now();l.sample=false;save();buzz([10,30,10]);goBack();
-  showSnack('Список в архіві',()=>{l.archived=false;save();if(view==='home')flip(renderHome)});
+  showSnack(T('snArchived'),()=>{l.archived=false;save();if(view==='home')flip(renderHome)});
   setTimeout(()=>replay(document.querySelector('.atog'),'hint2'),350);
 };
 $('delL').onclick=()=>{
   closeMenu();const l=curL(),i=S.lists.indexOf(l);S.lists.splice(i,1);save();buzz([10,40,10]);goBack();
-  showSnack('Список видалено',()=>{S.lists.splice(i,0,l);save();if(view==='home')flip(renderHome)});
+  showSnack(T('snDeleted'),()=>{S.lists.splice(i,0,l);save();if(view==='home')flip(renderHome)});
 };
 $('title').oninput=e=>{const t=e.target;if(/\n/.test(t.value))t.value=t.value.replace(/\n+/g,' ');const l=curL();l.title=t.value;l.sample=false;fit(t);save()};
 $('title').onfocus=()=>setActive(null);
@@ -622,9 +701,6 @@ $('title').onkeydown=e=>{const T=e.target,atEnd=T.selectionStart===T.value.lengt
 const tro=new ResizeObserver(()=>{const t=$('title'),w=t.clientWidth;if(t._w!==w){t._w=w;fit(t)}});tro.observe($('title'));
 
 /* ---- профіль ---- */
-const MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
-const pl=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2];
-const QF=['квест','квести','квестів'];
 let PD=[];
 function bestStreak(){
   const ks=new Set(S.days);let best=0;
@@ -633,7 +709,7 @@ function bestStreak(){
 }
 function renderProfile(){
   const d=new Date();d.setDate(d.getDate()-29);PD=[];
-  for(let i=0;i<30;i++){PD.push({k:dkey(d),lab:d.getDate()+' '+MON[d.getMonth()],n:0,xp:0,r:[0,0,0,0]});d.setDate(d.getDate()+1)}
+  for(let i=0;i<30;i++){PD.push({k:dkey(d),lab:T('dlab',d.getDate(),MON[d.getMonth()]),n:0,xp:0,r:[0,0,0,0]});d.setDate(d.getDate()+1)}
   const by=new Map(PD.map(x=>[x.k,x])),cats=new Map();
   S.log.forEach(e=>{const b=by.get(e.d);if(!b)return;b.n++;b.xp+=XP[e.r];b.r[e.r]++;cats.set(e.c,(cats.get(e.c)||0)+1)});
   const n30=PD.reduce((s,x)=>s+x.n,0),xp30=PD.reduce((s,x)=>s+x.xp,0),act=PD.filter(x=>x.n).length,max=Math.max(1,...PD.map(x=>x.n));
@@ -644,24 +720,24 @@ function renderProfile(){
   const cm=[...cats].sort((a,b)=>b[1]-a[1]).slice(0,5),cmax=cm.length?cm[0][1]:1;
   const crow=([k,n])=>`<div class="rowb"><span class="ci">${ICO(cat(k).s)}</span><span>${cat(k).n}</span><b>${n}</b><span class="track"><i style="--w:${n/cmax*100}%"></i></span></div>`;
   $('profBody').innerHTML=`
-    <div class="tiles">${tile(n30,pl(n30,QF)+' виконано за останні 30 днів','big')}${tile(xp30,'XP за 30 днів')}${tile(act,'активних днів із 30')}</div>
-    <div class="sec">Ретроспектива · 30 днів</div>
-    <div class="chart" id="chart" role="img" aria-label="Виконані квести по днях за останні 30 днів, усього ${n30}">${cols}</div>
-    <div class="axis"><span>${PD[0].lab}</span><span>${PD[15].lab}</span><span>сьогодні</span></div>
-    <div class="legend"><span><i class="s1"></i>звичайні</span><span><i class="s2"></i>складні</span><span><i class="s3"></i>боси</span></div>
+    <div class="tiles">${tile(n30,T('done30',n30),'big')}${tile(xp30,T('xp30'))}${tile(act,T('act30'))}</div>
+    <div class="sec">${T('retro')}</div>
+    <div class="chart" id="chart" role="img" aria-label="${T('chartAria',n30)}">${cols}</div>
+    <div class="axis"><span>${PD[0].lab}</span><span>${PD[15].lab}</span><span>${T('todayL')}</span></div>
+    <div class="legend"><span><i class="s1"></i>${T('lg1')}</span><span><i class="s2"></i>${T('lg2')}</span><span><i class="s3"></i>${T('lg3')}</span></div>
     <div class="dinfo" id="dinfo" aria-live="polite"></div>
-    ${n30?'':'<p class="empty">Тут з’явиться твоя історія — виконай перший квест.</p>'}
-    ${n30?`<div class="sec">За рангом</div>${rrow(1)}${rrow(2)}${rrow(3)}<div class="sec">За категоріями</div>${cm.map(crow).join('')}`:''}
-    <div class="sec">За весь час</div>
-    <div class="tiles">${tile(S.log.length,pl(S.log.length,QF)+' виконано')}${tile(S.xp,'XP зароблено')}${tile(bestStreak(),'найкраща серія, днів')}${tile(S.log.filter(e=>e.r===3).length,'босів переможено')}</div>
-    ${best.n?`<p class="note">Найкращий день місяця: ${best.lab} — ${best.n} ${pl(best.n,QF)}, +${best.xp} XP.</p>`:''}`;
+    ${n30?'':'<p class="empty">'+T('histEmpty')+'</p>'}
+    ${n30?`<div class="sec">${T('byRank')}</div>${rrow(1)}${rrow(2)}${rrow(3)}<div class="sec">${T('byCat')}</div>${cm.map(crow).join('')}`:''}
+    <div class="sec">${T('allTime')}</div>
+    <div class="tiles">${tile(S.log.length,T('doneAll',S.log.length))}${tile(S.xp,T('xpEarned'))}${tile(bestStreak(),T('bestStreak'))}${tile(S.log.filter(e=>e.r===3).length,T('bossesDef'))}</div>
+    ${best.n?`<p class="note">${T('bestDay',best.lab,best.n,best.xp)}</p>`:''}`;
   selDay(29);
   document.querySelectorAll('#profBody [data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/700);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 }
 function selDay(i){
   const x=PD[i];if(!x)return;
   document.querySelectorAll('#chart .col').forEach((c,k)=>c.classList.toggle('sel',k===i));
-  $('dinfo').textContent=(i===29?'Сьогодні':x.lab)+' · '+x.n+' '+pl(x.n,QF)+(x.xp?' · +'+x.xp+' XP':'');
+  $('dinfo').textContent=(i===29?T('today'):x.lab)+' · '+T('quests',x.n)+(x.xp?' · +'+x.xp+' XP':'');
 }
 let lastDay=-1;
 function scrub(e){const c=$('chart');if(!c)return;const r=c.getBoundingClientRect();const i=Math.max(0,Math.min(29,Math.floor((e.clientX-r.left)/r.width*30)));if(i!==lastDay){lastDay=i;selDay(i);buzz(4)}}
@@ -687,12 +763,12 @@ $('cPrev').onclick=()=>step(-1);$('cNext').onclick=()=>step(1);$('cOk').onclick=
 $('sheet').onclick=e=>{if(e.target===$('sheet'))closePicker()};
 
 /* ---- список квестів ---- */
-const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="Ранг: ${RN[i.r]}">${CHEV}</span>`:'';
+const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}">${CHEV}</span>`:'';
 const row=i=>`<li class="it${active===i.id?' on':''}" data-id="${i.id}">
-  <button class="cb" aria-label="${i.done?'Позначити невиконаним':'Виконати'}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-  <textarea class="tx" rows="1" aria-label="Пункт списку" placeholder="Новий квест">${esc(i.t)}</textarea>
+  <button class="cb" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
+  <textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>
   ${markHTML(i)}
-  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="Ранг: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="Видалити"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`;
+  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`;
 // на якому візуальному рядку курсор (через невидиму копію поля з тим самим переносом)
 let mir=null;
 function caretLine(t){
@@ -711,10 +787,10 @@ const ro=new ResizeObserver(es=>es.forEach(e=>{const t=e.target,w=Math.round(e.c
 function render(fresh){
   const L=curL();if(!L)return;
   const a=L.items.filter(i=>!i.done),d=L.items.filter(i=>i.done);
-  $('act').innerHTML=a.length?a.map(row).join(''):'<li class="empty">'+(L.items.length?'Траса чиста. Усі квести виконано.':'Порожньо. Додай перший квест.')+'</li>';
+  $('act').innerHTML=a.length?a.map(row).join(''):'<li class="empty">'+(L.items.length?T('trackClear'):T('emptyList'))+'</li>';
   $('done').innerHTML=L.open?d.map(row).join(''):'';
   $('doneWrap').style.display=d.length?'':'none';
-  $('dcount').textContent='Виконано: '+d.length;$('dtog').setAttribute('aria-expanded',L.open);
+  $('dcount').textContent=T('doneN',d.length);$('dtog').setAttribute('aria-expanded',L.open);
   if(fresh){const li=document.querySelector(`.it[data-id="${fresh}"]`);if(li)li.classList.add('in')}
   ro.disconnect();document.querySelectorAll('.tx').forEach(t=>{fit(t);t._w=Math.round(t.clientWidth);ro.observe(t)});hud();ctx();
 }
@@ -772,7 +848,7 @@ function complete(it,li){
   hud();ctx();replay($('seg'),'glow');
   const after=lv(S.xp).l;
   if(after>before){setTimeout(()=>{replay($('lvbox'),'lvl');sparks(...centre($('lvbox')),24,70,['#ffb02e','#fff3c4']);buzz([20,60,40]);
-    $('lvupT').textContent='Новий рівень '+after;$('lvupS').textContent='Звання: '+title(after);
+    $('lvupT').textContent=T('newLevel',after);$('lvupS').textContent=T('titleL',title(after));
     $('lvup').classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>$('lvup').classList.remove('show'),2800)},r===3?2000:500)}
   else replay($('lvbox'),'bump');
   setTimeout(()=>collapse(li,()=>{if(cur===L.id)render(it.id)}),wait);
@@ -789,12 +865,12 @@ function complete(it,li){
       if(!it.done)complete(it,li);
       else{it.done=false;S.xp=Math.max(0,S.xp-XP[it.r]);delete it.day;for(let k=S.log.length-1;k>=0;k--)if(S.log[k].id===it.id){S.log.splice(k,1);break}save();buzz(8);collapse(li,()=>render(it.id))}
     }else if(e.target.closest('.rk')){
-      it.r=it.r%3+1;save();const b=e.target.closest('.rk');b.className='tb rk chev r'+it.r;b.setAttribute('aria-label','Ранг: '+RN[it.r]+', +'+XP[it.r]+' XP');
+      it.r=it.r%3+1;save();const b=e.target.closest('.rk');b.className='tb rk chev r'+it.r;b.setAttribute('aria-label',T('rank')+': '+RN[it.r]+', +'+XP[it.r]+' XP');
       li.querySelector('.mark')?.remove();li.querySelector('.tools').insertAdjacentHTML('beforebegin',markHTML(it));
       replay(b,'pop');floatTxt(b,RN[it.r]+' · '+XP[it.r]+' XP');buzz(8);ctx();
     }else if(e.target.closest('.x')){
       const L=curL(),i=L.items.indexOf(it);L.items.splice(i,1);active=null;save();li.querySelector('.tx').blur();
-      collapse(li,()=>render());showSnack('Квест видалено',()=>{L.items.splice(i,0,it);save();if(cur===L.id)render(it.id)});
+      collapse(li,()=>render());showSnack(T('snQuestDel'),()=>{L.items.splice(i,0,it);save();if(cur===L.id)render(it.id)});
     }
   });
   U.addEventListener('keydown',e=>{
@@ -865,14 +941,13 @@ document.addEventListener('keydown',e=>{
 
 /* ---- синхронізація: міст до sync.js ---- */
 let SY={enabled:false,user:null,st:'local'};
-const ST={local:'Лише на цьому пристрої',saving:'Зберігаю в хмару…',synced:'Синхронізовано',offline:'Офлайн — синхронізую, щойно з’явиться мережа',error:'Помилка синхронізації'};
-const summary=x=>{const n=x.lists.filter(l=>!l.archived).length;return n+' '+pl(n,['список','списки','списків'])+' · рівень '+lv(x.xp).l+' · '+x.log.length+' '+pl(x.log.length,QF)};
+const summary=x=>T('summary',x.lists.filter(l=>!l.archived).length,lv(x.xp).l,(x.log||[]).length);
 function renderSync(){
   const c=$('cloud');c.hidden=!SY.enabled;c.setAttribute('class','cloud ic '+(SY.user?SY.st:'local'));
   const b=$('syncBox');if(!SY.enabled){b.innerHTML='';return}
-  b.innerHTML='<div class="sec">Синхронізація</div><div class="sync">'+(SY.user
-    ?`<div class="acc"><span class="av">${esc((SY.user.name||SY.user.email||'?').trim()[0].toUpperCase())}</span><div><b>${esc(SY.user.name||'Google-акаунт')}</b><small>${esc(SY.user.email)}</small></div></div><p class="sst ${SY.st}"><i></i>${ST[SY.st]||''}${SY.st==='error'&&SY.err?' ('+esc(SY.err)+')':''}</p><button class="gbtn ghost" id="gOut">Вийти з акаунта</button>`
-    :`<p>Зараз списки зберігаються лише на цьому пристрої. Увійди через Google — і вони будуть у хмарі та на всіх твоїх пристроях.</p><button class="gbtn" id="gIn"><svg class="ic" viewBox="0 0 24 24" width="20" height="20"><path d="M20 12.2c0-.6 0-1.2-.2-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2.1h2.7c1.6-1.5 2.5-3.6 2.5-6.2z"/><path d="M12 20.5c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1a5 5 0 0 1-7.5-2.7H4.6v2.2A8.5 8.5 0 0 0 12 20.5z"/></svg>Увійти через Google</button>`)+'</div>';
+  b.innerHTML='<div class="sec">'+T('sync')+'</div><div class="sync">'+(SY.user
+    ?`<div class="acc"><span class="av">${esc((SY.user.name||SY.user.email||'?').trim()[0].toUpperCase())}</span><div><b>${esc(SY.user.name||T('gacc'))}</b><small>${esc(SY.user.email)}</small></div></div><p class="sst ${SY.st}"><i></i>${T('st')[SY.st]||''}${SY.st==='error'&&SY.err?' ('+esc(SY.err)+')':''}</p><button class="gbtn ghost" id="gOut">${T('signOut')}</button>`
+    :`<p>${T('syncP')}</p><button class="gbtn" id="gIn"><svg class="ic" viewBox="0 0 24 24" width="20" height="20"><path d="M20 12.2c0-.6 0-1.2-.2-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2.1h2.7c1.6-1.5 2.5-3.6 2.5-6.2z"/><path d="M12 20.5c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1a5 5 0 0 1-7.5-2.7H4.6v2.2A8.5 8.5 0 0 0 12 20.5z"/></svg>${T('signIn')}</button>`)+'</div>';
 }
 $('syncBox').onclick=e=>{if(e.target.closest('#gIn'))QuestSync&&QuestSync.login();else if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
 function refresh(){
@@ -894,6 +969,26 @@ window.QuestApp={
   status(x){SY=x;renderSync()},
   choose
 };
+
+/* ---- мова: застосувати й перемкнути ---- */
+function applyLang(){
+  document.documentElement.lang=LANG;document.title=T('docTitle');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=T(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.ta)));
+  document.querySelectorAll('#cats .cat').forEach(b=>b.setAttribute('aria-label',cat(b.dataset.k).n));
+  document.querySelectorAll('#langSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+  $('dockTxt').textContent=view==='home'?T('newList'):T('back');
+}
+function setLang(l){
+  if(l===LANG)return;LANG=l;try{localStorage.setItem('quests-lang',l)}catch(e){}
+  setLangData();if(trSamples())save();applyLang();buzz(8);
+  if(view==='list'){const L=curL();if(L){$('title').value=L.title;headL();render();fit($('title'))}}
+  else if(view==='profile')renderProfile();else renderHome();
+  hud();ctx();renderSync();
+}
+$('langSw').onclick=e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang);replay(b,'pop')}};
+applyLang();
 
 /* ---- встановлення як застосунок ---- */
 let bip=null;

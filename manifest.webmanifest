@@ -1,7 +1,7 @@
 {
-  "name": "Квести — список справ",
-  "short_name": "Квести",
-  "description": "Списки справ з XP, рівнями й анімаціями в стилі ігрового меню.",
+  "name": "Quests Wanted",
+  "short_name": "Quests Wanted",
+  "description": "Списки справ з XP, рівнями й анімаціями в стилі ігрового меню. To-do lists with XP, levels and game-menu animations.",
   "lang": "uk",
   "start_url": "./",
   "scope": "./",
@@ -10,8 +10,21 @@
   "background_color": "#000000",
   "theme_color": "#000000",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
