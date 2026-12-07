@@ -771,7 +771,7 @@ $('sheet').onclick=e=>{if(e.target===$('sheet'))closePicker()};
 /* ---- список квестів ---- */
 const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}">${CHEV}</span>`:'';
 const row=i=>`<li class="it${active===i.id?' on':''}" data-id="${i.id}">
-  <button class="cb" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
+  <button class="cb" title="Ctrl/⌘ + Enter" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
   <textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>
   ${markHTML(i)}
   <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`;
@@ -881,7 +881,15 @@ function complete(it,li){
   });
   U.addEventListener('keydown',e=>{
     const t=e.target;if(!t.classList.contains('tx'))return;const it=item(t),L=curL();
-    if(e.key==='Enter'&&it.done){e.preventDefault();t.blur();setActive(null)}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+      // Ctrl/⌘+Enter — виконати квест (у виконаних — повернути); фокус переходить на сусідній пункт
+      e.preventDefault();if(!it.t.trim())return;
+      const li=t.closest('.it'),nx=li.nextElementSibling,pv=li.previousElementSibling,sib=nx&&nx.classList.contains('it')?nx:pv&&pv.classList.contains('it')?pv:null;
+      const nid=!it.done&&sib?+sib.dataset.id:it.id,wasDone=it.done,r=it.r;
+      li.querySelector('.cb').click();
+      setTimeout(()=>{if(cur===L.id)focusItem(nid)},wasDone?320:r===3?700:r===2?1000:850);
+    }
+    else if(e.key==='Enter'&&it.done){e.preventDefault();t.blur();setActive(null)}
     else if(e.key==='Enter'&&!e.shiftKey){
       e.preventDefault();const p=t.selectionStart,rest=t.value.slice(t.selectionEnd);
       it.t=t.value.slice(0,p);const n={id:uid(),t:rest,r:1,done:false};L.items.splice(L.items.indexOf(it)+1,0,n);
