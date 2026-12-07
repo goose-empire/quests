@@ -1,0 +1,37 @@
+// Офлайн-кеш застосунку. Зміни VERSION при кожному оновленні файлів.
+const VERSION = 'quests-v1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+const put = (req, res) => { if (res && (res.ok || res.type === 'opaque')) { const c = res.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return res; };
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  // API Firebase (вхід, Firestore) не чіпаємо — у них свій офлайн-режим
+  if (u.hostname.endsWith('googleapis.com') && !u.hostname.startsWith('fonts.')) return;
+  if (u.hostname.endsWith('firebaseapp.com')) return;
+  const own = u.origin === self.location.origin;
+  // Сторінка й код застосунку: спершу мережа (щоб оновлення приходили), без мережі — кеш
+  if (r.mode === 'navigate' || (own && /(\.html|\.js|\.webmanifest|\/)$/.test(u.pathname))) {
+    e.respondWith(fetch(r).then(res => put(r, res))
+      .catch(() => caches.match(r).then(m => m || caches.match('./index.html'))));
+    return;
+  }
+  // Іконки, шрифти, SDK Firebase: спершу кеш, оновлення у фоні
+  if ((own && /\.(png|svg|ico|css|woff2?)$/.test(u.pathname)) || /^(fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)$/.test(u.hostname)) {
+    e.respondWith(caches.match(r).then(m => {
+      const net = fetch(r).then(res => put(r, res)).catch(() => m);
+      return m || net;
+    }));
+  }
+});
