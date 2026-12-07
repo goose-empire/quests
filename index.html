@@ -142,9 +142,8 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 @keyframes pop{40%{transform:translateY(-5px) scale(1.3)}}
 .sec{font-size:12px;font-weight:700;color:var(--a);text-transform:uppercase;padding:12px 8px 2px;letter-spacing:.03em}
 .lists{list-style:none;margin:0;padding:0 6px;display:grid;gap:10px}
-.lists.grid{display:block;columns:2;column-gap:10px}
-.lists.grid>li{break-inside:avoid;margin-bottom:10px}
-.lists.grid>.span{column-span:all}
+.pvrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.pvcol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lc.pv{display:block}
 .lc.pv .lopen{display:block;width:100%;padding:12px 12px 10px}
 .lc.pv .pinb{position:absolute;top:4px;right:0;width:40px;height:40px}
@@ -561,12 +560,19 @@ function renderHome(){
   const live=S.lists.filter(l=>!l.archived),arch=S.lists.filter(l=>l.archived).sort((a,b)=>(b.archAt||0)-(a.archAt||0));
   const pin=live.filter(l=>l.pinned).sort((a,b)=>b.pinAt-a.pinAt),rest=live.filter(l=>!l.pinned).sort((a,b)=>b.created-a.created);
   let i=0;
+  // прев'ю: два стовпчики, кожна картка йде в нижчий (без CSS-колонок — Safari з ними дублює картки)
+  const weight=l=>{const a=l.items.filter(x=>!x.done).slice(0,5);return 4+a.reduce((s,x)=>s+(x.t.length>16?2:1),0)+(l.items.filter(x=>!x.done).length>5?1:0)+((l.title||'').length>14?1:0)};
+  const group=arr=>{
+    if(homeView!=='grid')return arr.map(l=>card(l,i++)).join('');
+    const c=[[],[]],h=[0,0];arr.forEach(l=>{const k=h[0]<=h[1]?0:1;c[k].push(card(l,i++));h[k]+=weight(l)});
+    return `<li class="pvrow"><ul class="pvcol">${c[0].join('')}</ul><ul class="pvcol">${c[1].join('')}</ul></li>`;
+  };
   $('lists').classList.toggle('grid',homeView==='grid');
   $('viewT').innerHTML=homeView==='grid'?VIEW_LIST:VIEW_GRID;$('viewT').setAttribute('aria-label',homeView==='grid'?T('showList'):T('showPv'));
   $('lists').innerHTML=(!live.length?'<li class="empty span">'+(arch.length?T('allArch'):T('noLists'))+T('tapNew')+'</li>':
-    (pin.length?'<li class="sec span">'+T('pinned')+'</li>'+pin.map(l=>card(l,i++)).join(''):'')+
-    (rest.length?(pin.length?'<li class="sec span">'+T('allLists')+'</li>':'')+rest.map(l=>card(l,i++)).join(''):''))+
-    (arch.length?`<li class="span"><button class="dtog atog" aria-expanded="${!!S.archOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span>${T('archN',arch.length)}</span></button></li>`+(S.archOpen?arch.map(l=>card(l,i++)).join(''):''):'');
+    (pin.length?'<li class="sec span">'+T('pinned')+'</li>'+group(pin):'')+
+    (rest.length?(pin.length?'<li class="sec span">'+T('allLists')+'</li>':'')+group(rest):''))+
+    (arch.length?`<li class="span"><button class="dtog atog" aria-expanded="${!!S.archOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span>${T('archN',arch.length)}</span></button></li>`+(S.archOpen?group(arch):''):'');
   $('homeNote').hidden=!S.lists.some(l=>l.sample);
   hud();ctx();
 }
