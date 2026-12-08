@@ -537,7 +537,7 @@ if(!S||!Array.isArray(S.lists)){
 }
 if(!Array.isArray(S.log)){S.log=[];S.lists.forEach(l=>l.items.forEach(i=>{if(i.done&&i.day)S.log.push({id:i.id,lid:l.id,d:i.day,r:i.r,c:l.cat})}))}
 const store=()=>{try{localStorage.setItem('quests-v2',JSON.stringify(S))}catch(e){}};
-const save=()=>{S.mod=Date.now();store();window.QuestSync&&QuestSync.push()};
+const save=(touch=true)=>{S.mod=Date.now();if(touch&&view==='list'){const L=curL();if(L)L.upd=S.mod}store();window.QuestSync&&QuestSync.push()};
 let view='home', cur=null, active=null, undoFn=null, snT, lvT, bossT, pushed=false;
 const curL=()=>S.lists.find(l=>l.id===cur);
 const items=()=>curL()?.items||[];
@@ -581,7 +581,7 @@ function card(l,i){
 $('viewT').onclick=()=>{homeView=homeView==='grid'?'list':'grid';try{localStorage.setItem('quests-homeview',homeView)}catch(e){}buzz(8);renderHome();replay($('viewT'),'pop')};
 function renderHome(){
   const live=S.lists.filter(l=>!l.archived),arch=S.lists.filter(l=>l.archived).sort((a,b)=>(b.archAt||0)-(a.archAt||0));
-  const pin=live.filter(l=>l.pinned).sort((a,b)=>b.pinAt-a.pinAt),rest=live.filter(l=>!l.pinned).sort((a,b)=>b.created-a.created);
+  const pin=live.filter(l=>l.pinned).sort((a,b)=>b.pinAt-a.pinAt),rest=live.filter(l=>!l.pinned).sort((a,b)=>(b.upd||b.created||0)-(a.upd||a.created||0));
   let i=0;
   // прев'ю: два стовпчики, кожна картка йде в нижчий (без CSS-колонок — Safari з ними дублює картки)
   const weight=l=>{const a=l.items.filter(x=>!x.done).slice(0,5);return 4+a.reduce((s,x)=>s+(x.t.length>16?2:1),0)+(l.items.filter(x=>!x.done).length>5?1:0)+((l.title||'').length>14?1:0)};
@@ -693,9 +693,9 @@ $('hud').onclick=()=>{if(view!=='profile')openView('profile','fromR')};
 $('hud').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('hud').click()}};
 function cleanup(id){
   const l=S.lists.find(x=>x.id===id);if(!l)return;
-  l.items=l.items.filter(i=>i.t.trim());
-  if(!l.title.trim()&&!l.items.length)S.lists=S.lists.filter(x=>x!==l);
-  save();
+  const n=l.items.length;l.items=l.items.filter(i=>i.t.trim());let ch=l.items.length!==n;
+  if(!l.title.trim()&&!l.items.length){S.lists=S.lists.filter(x=>x!==l);ch=true}
+  if(ch)save(false);
 }
 $('dockBtn').onclick=()=>{if(view!=='home')goBack();else newList()};
 function newList(){
@@ -707,15 +707,15 @@ function newList(){
 /* ---- шапка списку ---- */
 function headL(){const l=curL();$('catBtn').innerHTML=ICO(cat(l.cat).s);$('archN').hidden=!l.archived;$('pinL').hidden=!!l.archived;$('archTxt').textContent=l.archived?T('unarchive'):T('archive');$('pinL').setAttribute('aria-pressed',!!l.pinned);$('pinL').setAttribute('aria-label',l.pinned?T('unpinList'):T('pinList'))}
 $('catBtn').onclick=()=>openPicker(curL().cat);
-$('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save();headL();replay($('pinL'),'pop');buzz(10);if(l.pinned)sparks(...centre($('pinL')),10,30,['#ffd27a','#ffb02e'])};
+$('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save(false);headL();replay($('pinL'),'pop');buzz(10);if(l.pinned)sparks(...centre($('pinL')),10,30,['#ffd27a','#ffb02e'])};
 function closeMenu(){$('menuL').hidden=true;$('moreL').setAttribute('aria-expanded','false')}
 $('moreL').onclick=()=>{const m=$('menuL');m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menuL,#moreL'))closeMenu()});
-function unarchive(){const l=curL();l.archived=false;save();headL();buzz(10);sparks(...centre($('catBtn')),14,40,['#ffb02e','#ffd27a']);replay($('catBtn'),'flipc')}
+function unarchive(){const l=curL();l.archived=false;save(false);headL();buzz(10);sparks(...centre($('catBtn')),14,40,['#ffb02e','#ffd27a']);replay($('catBtn'),'flipc')}
 $('unarchL').onclick=unarchive;
 $('archL').onclick=()=>{
   closeMenu();const l=curL();if(l.archived){unarchive();return}
-  l.archived=true;l.pinned=false;l.archAt=Date.now();l.sample=false;save();buzz([10,30,10]);goBack();
+  l.archived=true;l.pinned=false;l.archAt=Date.now();l.sample=false;save(false);buzz([10,30,10]);goBack();
   showSnack(T('snArchived'),()=>{l.archived=false;save();if(view==='home')flip(renderHome)});
   setTimeout(()=>replay(document.querySelector('.atog'),'hint2'),350);
 };
@@ -1088,7 +1088,7 @@ function applyLang(){
 }
 function setLang(l){
   if(l===LANG)return;LANG=l;try{localStorage.setItem('quests-lang',l)}catch(e){}
-  setLangData();if(trSamples())save();applyLang();buzz(8);
+  setLangData();if(trSamples())save(false);applyLang();buzz(8);
   if(view==='list'){const L=curL();if(L){$('title').value=L.title;headL();render();fit($('title'))}}
   else if(view==='profile')renderProfile();else renderHome();
   hud();ctx();renderSync();
