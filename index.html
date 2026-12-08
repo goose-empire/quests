@@ -668,6 +668,21 @@ $('cMenu').onclick=e=>{
   if(a==='pin')pinList(l);else if(a==='arch')(l.archived?unarchList:archList)(l);else if(a==='del')delList(l);
 };
 
+/* ---- прокрутка: пам'ятаємо, де був на кожному екрані ---- */
+try{history.scrollRestoration='manual'}catch(e){}
+const SCR=(()=>{try{const o=JSON.parse(localStorage.getItem('quests-scroll'));if(o&&Date.now()-o.t<30*60e3)return o}catch(e){}return {s:{},v:''}})();
+let scrT=0;
+function saveScroll(){SCR.s[viewKey()]=Math.round(scrollY);SCR.t=Date.now();SCR.v=viewKey();try{localStorage.setItem('quests-scroll',JSON.stringify(SCR))}catch(e){}}
+addEventListener('scroll',()=>{clearTimeout(scrT);scrT=setTimeout(saveScroll,120)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveScroll()});
+addEventListener('pagehide',saveScroll);
+function restoreScroll(dir){
+  const y=dir==='fromL'?(SCR.s[viewKey()]||0):0;scrollTo(0,y);
+  if(y){requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>{if(Math.abs(scrollY-y)>2)scrollTo(0,y)},300)} // після шрифтів і розкладки
+}
+// якщо Android перезапустив застосунок, а адреса без #, повертаємось на той самий екран (до 30 хв)
+function firstView(){const h=location.hash.slice(1);if(h||!SCR.v)return h;try{history.replaceState(null,'','#'+SCR.v)}catch(e){}return SCR.v}
+
 /* ---- навігація (#list-ID; системна «назад» на Android теж працює) ---- */
 const viewKey=()=>view==='list'?'list-'+cur:view==='profile'?'profile':'';
 const stack=[];
@@ -680,7 +695,7 @@ function route(h,dir){
   $('hud').classList.toggle('inprof',nv==='profile');
   $('dockBtn').querySelector('kbd').textContent=nv==='home'?'+':'Esc';$('dockTxt').textContent=nv==='home'?T('newList'):T('back');
   if(l){$('title').value=l.title;headL();render();fit($('title'))}else if(nv==='home'&&kbd&&from!=null){renderHome();setTimeout(()=>document.querySelector(`.lc[data-id="${from}"] .lopen`)?.focus({preventScroll:true}),50)}else if(nv==='profile'){hud();ctx();renderProfile()}else renderHome();
-  scrollTo(0,0);
+  restoreScroll(dir);
 }
 function openView(h,dir){stack.push(viewKey());try{location.hash=h}catch(e){}route(h,dir)}
 function openList(id,dir){openView('list-'+id,dir)}
@@ -1057,7 +1072,7 @@ function renderSync(){
 }
 $('syncBox').onclick=e=>{if(e.target.closest('#gIn'))QuestSync&&QuestSync.login();else if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
 function refresh(){
-  closeCM();
+  closeCM();const y0=scrollY;requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>2)scrollTo(0,y0)}); // оновлення з хмари не повинне стрибати на початок
   if(view==='list'){const l=curL();if(!l){route('');return}if(document.activeElement!==$('title'))$('title').value=l.title;headL();render();fit($('title'))}
   else if(view==='profile'){hud();ctx();renderProfile()}
   else renderHome();
@@ -1103,7 +1118,9 @@ addEventListener('appinstalled',()=>{bip=null;$('instBar').hidden=true});
 $('instBtn').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('instBar').hidden=true};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-route(location.hash.slice(1),'fromL');
+/* ---- позиція прокрутки: зберігається для кожного екрана й переживає перезапуск застосунку ---- */
+// (відкриття екрана «вперед» — з початку; «назад», перезапуск чи повернення з іншої апки — туди, де був)
+route(firstView(),'fromL');
 }
 </script>
 <script type="module" src="sync.js"></script>
