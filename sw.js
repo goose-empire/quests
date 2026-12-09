@@ -1,5 +1,5 @@
 // Офлайн-кеш застосунку. Зміни VERSION при кожному оновленні файлів.
-const VERSION = 'quests-v20';
+const VERSION = 'quests-v21';
 const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 

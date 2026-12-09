@@ -98,9 +98,49 @@ html{scroll-padding-top:64px}
 .xpn{flex:none;font-size:13px;font-weight:700;white-space:nowrap}
 .xpn s{text-decoration:none;color:var(--dim)}
 .hud.merged .xpn{display:none}
-.nos{flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--cy);text-shadow:0 0 6px #2ee6ff99}
+.nos{position:relative;flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--cy);text-shadow:0 0 6px #2ee6ff99}
 .nos svg{width:18px;height:18px;filter:drop-shadow(0 0 4px var(--cy))}
 .nos.off{color:#2c5a62;text-shadow:none}.nos.off svg{filter:none}
+/* НІТРО: анімація, коли серія днів зростає */
+.hud{isolation:isolate}
+.nos svg{overflow:visible}
+.nos .liq{fill:var(--cy);stroke:none;opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.nos .num{position:relative;display:inline-block;height:1.5em;line-height:1.5em;overflow:hidden;min-width:1ch}
+.nos .num b{display:block;font:inherit}
+.nos.charge .liq{animation:nfill .45s cubic-bezier(.5,0,.8,.4) forwards}
+.nos.charge svg{animation:nshake .45s linear}
+@keyframes nfill{0%{opacity:.25;transform:scaleY(0)}100%{opacity:.85;transform:scaleY(1)}}
+@keyframes nshake{0%,100%{transform:none}20%{transform:translateX(-1px) rotate(-6deg)}40%{transform:translateX(1px) rotate(6deg)}60%{transform:translateX(-1px) rotate(-8deg)}80%{transform:translate(1px,-1px) rotate(8deg)}}
+.nos.fire svg{animation:npop .5s cubic-bezier(.2,1.8,.4,1)}
+.nos.fire .liq{opacity:.85;transform:scaleY(1);animation:ndrain .7s ease-in .15s forwards}
+@keyframes npop{35%{transform:scale(1.55) rotate(-12deg);filter:drop-shadow(0 0 10px var(--cy)) drop-shadow(0 0 18px var(--cy))}}
+@keyframes ndrain{to{opacity:0;transform:scaleY(0)}}
+.nos .num b.old{animation:nout .35s ease-in forwards}
+.nos .num b.new{position:absolute;inset:0;animation:nin .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes nout{to{transform:translateY(-110%);opacity:0}}
+@keyframes nin{from{transform:translateY(110%);opacity:0;color:#fff}60%{color:#fff;text-shadow:0 0 12px var(--cy)}}
+.nring{position:absolute;left:9px;top:50%;width:14px;height:14px;margin:-7px;border:2px solid var(--cy);border-radius:50%;pointer-events:none;animation:nring .6s ease-out forwards}
+@keyframes nring{from{transform:scale(.6);opacity:1}to{transform:scale(4.5);opacity:0;border-width:1px}}
+.nstreaks{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.nstreaks i{position:absolute;right:30px;height:2px;border-radius:2px;background:linear-gradient(270deg,#9ff6ff,var(--cy) 30%,#2ee6ff00);box-shadow:0 0 6px var(--cy);transform-origin:right center;animation:nstreak .55s cubic-bezier(.15,.6,.3,1) forwards}
+@keyframes nstreak{0%{transform:translateX(0) scaleX(.05);opacity:1}55%{opacity:1}100%{transform:translateX(-360px) scaleX(1);opacity:0}}
+.hud.boost{animation:nboost .7s ease-out}
+@keyframes nboost{25%{background:linear-gradient(270deg,#0b4a55f2,#06222af2 45%,#000e);border-bottom-color:var(--cy);box-shadow:0 2px 16px #2ee6ff55}}
+.ncall{position:absolute;right:8px;top:calc(100% + 8px);z-index:31;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;background:linear-gradient(90deg,#062a31,#0a3f48);border:1px solid var(--cy);box-shadow:0 0 16px #2ee6ff66;transform:skewX(-10deg);pointer-events:none;white-space:nowrap;animation:ncin .35s cubic-bezier(.2,1.5,.4,1) both,ncout .3s ease-in 1.9s forwards}
+.ncall>*{transform:skewX(10deg)}
+.ncall b{font-weight:800;font-size:15px;font-stretch:75%;color:#e9fdff;text-shadow:0 0 8px var(--cy);letter-spacing:.04em}
+.ncall span{font-size:13px;color:#9ff6ff}
+@keyframes ncin{from{opacity:0;transform:skewX(-10deg) translateX(40px)}}
+@keyframes ncout{to{opacity:0;transform:skewX(-10deg) translateX(-30px)}}
+.nmile{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.nmile .edge{position:absolute;inset:0;box-shadow:inset 0 0 60px 10px #2ee6ff88,inset 0 0 0 2px var(--cy);animation:nedge 1.6s ease-out forwards}
+@keyframes nedge{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.nmile .ln{position:absolute;height:2px;left:100%;width:45vw;background:linear-gradient(270deg,#2ee6ff00,var(--cy) 40%,#9ff6ff);box-shadow:0 0 8px var(--cy);animation:nfly .7s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes nfly{to{transform:translateX(-160vw)}}
+.nmile .ban{position:absolute;left:0;right:0;top:38%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px;text-align:center;background:linear-gradient(90deg,#2ee6ff00,#073943f0 20%,#0a4d5af2 50%,#073943f0 80%,#2ee6ff00);border-top:1px solid var(--cy);border-bottom:1px solid var(--cy);animation:nban 2.2s cubic-bezier(.2,.9,.3,1) forwards}
+.nmile .ban small{font-size:13px;font-weight:700;color:#9ff6ff;letter-spacing:.2em}
+.nmile .ban b{font-size:34px;font-weight:800;font-stretch:75%;line-height:1.1;color:#e9fdff;text-shadow:0 0 14px var(--cy),0 0 30px var(--cy)}
+@keyframes nban{0%{transform:scaleY(0);opacity:0}12%{transform:scaleY(1.15);opacity:1}20%{transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-40px)}}
 .cloud{flex:none;width:20px;height:20px;color:#6d5a37;transition:color .3s}
 .cloud .cx{display:none}
 .cloud.synced{color:var(--a);filter:drop-shadow(0 0 4px #ffb02e88)}
@@ -121,7 +161,7 @@ html{scroll-padding-top:64px}
   <span class="lvbox" id="lvbox">LVL <b id="lvl">1</b></span>
   <span class="seg" id="seg"><i></i></span>
   <span class="xpn" id="xpTxt">0<s>/120</s></span>
-  <span class="nos off" id="nos" data-ta="streak" aria-label="Серія"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4M12 2.5v3"/><rect x="7.5" y="5.5" width="9" height="16" rx="3.5"/><path d="M12.8 9.5l-2.3 4h3l-2.3 4" stroke-width="1.8"/></svg><b id="streak">0</b></span>
+  <span class="nos off" id="nos" data-ta="streak" aria-label="Серія"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="nosClip"><rect x="8.5" y="6.5" width="7" height="14" rx="2.6"/></clipPath></defs><rect class="liq" clip-path="url(#nosClip)" x="7.5" y="5.5" width="9" height="16"/><path d="M10 2.5h4M12 2.5v3"/><rect x="7.5" y="5.5" width="9" height="16" rx="3.5"/><path d="M12.8 9.5l-2.3 4h3l-2.3 4" stroke-width="1.8"/></svg><span class="num" id="nosNum"><b id="streak">0</b></span></span>
   <svg class="cloud ic" id="cloud" viewBox="0 0 24 24" hidden aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/><path class="cx" d="M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg>
   <svg class="hgo ic" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
 </header>
@@ -456,7 +496,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -483,7 +523,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -944,11 +984,34 @@ function fxRank3(li,cb,it){
   return 420;
 }
 function hideBoss(){$('boss').classList.remove('show')}
+/* нітро: перший виконаний квест дня подовжує серію */
+const NITRO_MILES=[7,14,30,50,100,200,365];let nitroT=[];
+function nitro(from,to){
+  nitroT.forEach(clearTimeout);nitroT=[];const later=(f,ms)=>nitroT.push(setTimeout(f,ms));
+  const nos=$('nos'),hd=$('hud');nos.classList.remove('off','fire');replay(nos,'charge');buzz(15);
+  later(()=>{
+    nos.classList.remove('charge');replay(nos,'fire');replay(hd,'boost');buzz([25,30,50]);
+    const rg=document.createElement('span');rg.className='nring';nos.appendChild(rg);later(()=>rg.remove(),650);
+    let st=hd.querySelector('.nstreaks');if(!st){st=document.createElement('span');st.className='nstreaks';hd.prepend(st)}
+    st.innerHTML=Array.from({length:9},(_,k)=>`<i style="top:${6+Math.random()*30}px;width:${60+Math.random()*140}px;animation-delay:${k*28}ms"></i>`).join('');
+    later(()=>st.innerHTML='',900);
+    $('nosNum').innerHTML=`<b class="old">${from}</b><b class="new" id="streak">${to}</b>`;
+    later(()=>{$('nosNum').innerHTML=`<b id="streak">${streak()}</b>`},500);
+    if(NITRO_MILES.includes(to)){
+      const m=document.createElement('div');m.className='nmile';m.setAttribute('aria-hidden','true');
+      m.innerHTML=`<div class="edge"></div>${Array.from({length:14},(_,k)=>`<i class="ln" style="top:${4+Math.random()*92}%;animation-delay:${k*45}ms"></i>`).join('')}<div class="ban"><small>${T('nitroMile')}</small><b>${T('nitroMileB',to)}</b></div>`;
+      document.body.appendChild(m);later(()=>m.remove(),2400);buzz([40,40,40,40,120]);
+    }else{
+      hd.querySelector('.ncall')?.remove();
+      const c=document.createElement('div');c.className='ncall';c.setAttribute('role','status');c.innerHTML=`<b>${T('nitro')}</b><span>${T('nitroRun',to)}</span>`;hd.appendChild(c);later(()=>c.remove(),2300);
+    }
+  },450);
+}
 $('boss').onclick=hideBoss;
 
 function complete(it,li){
   if(li.dataset.busy)return;li.dataset.busy=1;
-  const L=curL(),before=lv(S.xp).l,cb=li.querySelector('.cb'),r=it.r;
+  const L=curL(),before=lv(S.xp).l,cb=li.querySelector('.cb'),r=it.r,newDay=!S.days.includes(today()),stBefore=streak();
   li.classList.add('chk');li.classList.remove('on');
   it.done=true;it.day=today();S.xp+=XP[r];if(!S.days.includes(it.day))S.days.push(it.day);S.log.push({id:it.id,lid:L.id,d:it.day,r,c:L.cat});
   if(active===it.id)active=null;L.sample=false;save();
@@ -959,6 +1022,9 @@ function complete(it,li){
     $('lvupT').textContent=T('newLevel',after);$('lvupS').textContent=T('titleL',title(after));
     $('lvup').classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>$('lvup').classList.remove('show'),2800)},r===3?2000:500)}
   else replay($('lvbox'),'bump');
+  const stAfter=streak();
+  if(newDay&&stAfter>stBefore){$('streak').textContent=stBefore;$('nos').classList.toggle('off',!stBefore);
+    setTimeout(()=>nitro(stBefore,stAfter),after>before?(r===3?2000:500)+2900:r===3?2700:600)}
   setTimeout(()=>collapse(li,()=>{if(cur===L.id)render(it.id)}),wait);
 }
 
