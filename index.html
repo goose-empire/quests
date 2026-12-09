@@ -60,14 +60,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* HUD — тонкий рядок нагорі; коли плашка екрана відʼїжджає, її назва заїжджає в рядок */
 html{scroll-padding-top:64px}
-.hud{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;height:calc(44px + env(safe-area-inset-top));margin:-18px -12px 10px;padding:env(safe-area-inset-top) 14px 0 12px;background:#000e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s,border-color .25s}
+.hud{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;height:calc(44px + env(safe-area-inset-top));margin:-18px -12px 10px;padding:env(safe-area-inset-top) 14px 0 12px;background:#000e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .hud.inprof{cursor:default}
-.hgo{flex:none;width:18px;height:18px;margin-right:-4px;color:var(--a);filter:drop-shadow(0 0 4px var(--a));transition:transform .2s}
-.hud:hover .hgo{transform:translateX(3px)}
+.hgo{flex:none;width:18px;height:18px;margin-right:-4px;color:var(--a);filter:drop-shadow(0 0 4px var(--a));transition:transform .15s}
+@media (hover:hover){.hud:not(.inprof):hover .hgo{transform:translateX(3px)}}
 .hud.inprof .hgo{display:none}
-.hud:not(.inprof):active{background:var(--scan),linear-gradient(90deg,#4a3008f2,#1a1105f2);border-bottom-color:var(--a)}
-.hud:not(.inprof):active .lvbox{transform:skewX(-10deg) scale(.9)}
-.hud:not(.inprof):active .hgo{transform:translateX(4px)}
+.hud.press{background:var(--scan),linear-gradient(90deg,#4a3008f2,#1a1105f2);border-bottom-color:var(--a)}
+.hud.press .lvbox{transform:skewX(-10deg) scale(.9);transition:none}
+.hud.press .hgo{transform:translateX(4px);transition:none}
 .phint{position:absolute;right:8px;top:calc(100% + 10px);z-index:31;display:flex;align-items:center;gap:4px;max-width:min(330px,calc(100vw - 24px));padding:4px 4px 4px 12px;background:#120c03;border:1px solid var(--a);box-shadow:0 0 16px #ffb02e66,0 8px 24px #000;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer;transform-origin:top right;animation:hin .35s cubic-bezier(.2,1.4,.4,1) both}
 .phint::before{content:"";position:absolute;right:10px;top:-7px;width:12px;height:12px;background:#120c03;border-left:1px solid var(--a);border-top:1px solid var(--a);transform:rotate(45deg)}
 .phint b{color:var(--a)}
@@ -743,6 +743,10 @@ function goBack(){
 }
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==viewKey()){if(stack.length&&stack[stack.length-1]===h)stack.pop();route(h,'fromL')}});
 $('hud').onclick=e=>{if(e.target.closest('.phint .px')){e.stopPropagation();hideHint();return}hideHint();if(view!=='profile')openView('profile','fromR')};
+// миттєвий відгук на дотик: клас ставимо одразу на pointerdown, не чекаючи :active
+{const hd=$('hud'),off=()=>hd.classList.remove('press');
+ hd.addEventListener('pointerdown',e=>{if(view!=='profile'&&!e.target.closest('.phint .px'))hd.classList.add('press')});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>hd.addEventListener(t,()=>setTimeout(off,90)));}
 // одноразова підказка про профіль при першому запуску
 const HINT_K='quests-hint-prof';let hintT=0;
 function hintSeen(){try{return localStorage.getItem(HINT_K)==='1'}catch(e){return true}}
