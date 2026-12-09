@@ -352,8 +352,8 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .pcard .pt{font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:16px;color:#ffe9b8;text-shadow:0 0 6px #ffb02e}
 .pcard .px{margin-left:auto;font-size:13px;color:var(--dim)}.pcard .px b{color:var(--ink)}
 .tile.cy{border-left-color:var(--cy)}.tile.cy b{color:var(--cy);text-shadow:0 0 8px #2ee6ff99}
-.tile.big{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;padding:14px}
-.tile.big b{font-size:clamp(44px,14vw,60px)}
+.tile.big{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:14px}
+.tile.big b{flex:none;font-size:clamp(44px,14vw,60px);line-height:1}
 .tile.big small{font-size:15px;color:var(--ink)}
 .chart{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:180px;align-items:end;margin:10px 6px 0;padding:0 2px;border-bottom:2px solid var(--line);touch-action:pan-y;cursor:crosshair;background:repeating-linear-gradient(0deg,#0000 0 44px,#3b2d1455 44px 45px)}
 .col{height:100%;display:flex;align-items:flex-end;position:relative}
@@ -859,7 +859,7 @@ function renderProfile(){
   S.log.forEach(e=>{const b=by.get(e.d);if(!b)return;b.n++;b.xp+=XP[e.r];b.r[e.r]++;cats.set(e.c,(cats.get(e.c)||0)+1)});
   const n30=PD.reduce((s,x)=>s+x.n,0),xp30=PD.reduce((s,x)=>s+x.xp,0),act=PD.filter(x=>x.n).length,max=Math.max(1,...PD.map(x=>x.n));
   const best=PD.reduce((a,x)=>x.n>a.n?x:a,PD[0]),R=[0,0,0,0];PD.forEach(x=>{for(let r=1;r<4;r++)R[r]+=x.r[r]});
-  const tile=(n,lab,cls='')=>`<div class="tile ${cls}"><b data-n="${n}">0</b><small>${lab}</small></div>`;
+  const tile=(n,lab,cls='')=>`<div class="tile ${cls}"><b data-n="${n}" style="min-width:${String(n).length}ch">0</b><small>${lab}</small></div>`;
   const cols=PD.map((x,i)=>`<div class="col" style="--d:${i}">${x.n?`<span class="stk" style="height:${x.n/max*100}%">${[1,2,3].filter(r=>x.r[r]).map(r=>`<i class="s${r}" style="flex:${x.r[r]}"></i>`).join('')}</span>`:'<span class="stk z"></span>'}</div>`).join('');
   const rrow=r=>`<div class="rowb"><span class="mark chev r${r}">${CHEV}</span><span>${RN[r]}</span><b>${R[r]}</b><span class="track"><i class="t${r}" style="--w:${n30?R[r]/n30*100:0}%"></i></span></div>`;
   const cm=[...cats].sort((a,b)=>b[1]-a[1]).slice(0,5),cmax=cm.length?cm[0][1]:1;
@@ -1198,7 +1198,7 @@ function renderSync(){
   const b=$('syncBox');if(!SY.enabled){b.innerHTML='';return}
   b.innerHTML='<div class="sec">'+T('sync')+'</div><div class="sync">'+(SY.user
     ?`<div class="acc"><span class="av">${esc((SY.user.name||SY.user.email||'?').trim()[0].toUpperCase())}</span><div><b>${esc(SY.user.name||T('gacc'))}</b><small>${esc(SY.user.email)}</small></div></div><p class="sst ${SY.st}"><i></i>${T('st')[SY.st]||''}${SY.st==='error'&&SY.err?' ('+esc(SY.err)+')':''}</p><button class="gbtn ghost" id="gOut">${T('signOut')}</button>`
-    :`<p>${T('syncP')}</p><button class="gbtn" id="gIn"><svg class="ic" viewBox="0 0 24 24" width="20" height="20"><path d="M20 12.2c0-.6 0-1.2-.2-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2.1h2.7c1.6-1.5 2.5-3.6 2.5-6.2z"/><path d="M12 20.5c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1a5 5 0 0 1-7.5-2.7H4.6v2.2A8.5 8.5 0 0 0 12 20.5z"/></svg>${T('signIn')}</button>`)+'</div>';
+    :`<p>${T('syncP')}</p><button class="gbtn" id="gIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:currentColor;stroke:none"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>${T('signIn')}</button>`)+'</div>';
 }
 $('syncBox').onclick=e=>{if(e.target.closest('#gIn'))QuestSync&&QuestSync.login();else if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
 function refresh(){
