@@ -496,7 +496,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -523,7 +523,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -619,7 +619,8 @@ function hud(){
   const {l,rest,n}=lv(S.xp),st=streak();
   $('lvl').textContent=l;$('seg').firstChild.style.width=(rest/n*100)+'%';
   $('xpTxt').innerHTML=rest+'<s>/'+n+'</s>';
-  $('streak').textContent=st;$('nos').classList.toggle('off',!st);$('nos').title=T('streak')+': '+plural(st);
+  const lit=st>0&&S.days.includes(today());
+  $('streak').textContent=st;$('nos').classList.toggle('off',!lit);$('nos').title=T('streak')+': '+plural(st)+(st&&!lit?' · '+T('nitroWait'):'');
 }
 function ctx(){
   if(view==='home'){$('ctx').textContent=T('listsN',S.lists.filter(l=>!l.archived).length);return}
@@ -763,7 +764,15 @@ function firstView(){const h=location.hash.slice(1);if(h||!SCR.v)return h;try{hi
 
 /* ---- навігація (#list-ID; системна «назад» на Android теж працює) ---- */
 const viewKey=()=>view==='list'?'list-'+cur:view==='profile'?'profile':'';
-const stack=[];
+/* історія: під кожним екраном завжди лежить «головний» запис ({qw:0}), тому системна «назад»
+   на Android веде на екран списків, а не закриває апку; qw — глибина екрана в нашій історії */
+const depth=()=>(history.state&&history.state.qw)||0;
+const homeURL=()=>location.pathname+location.search;
+function initHistory(h){try{
+  if(depth()>0)return; // перезавантаження посеред нашої історії — записи вже є
+  history.replaceState({qw:0},'',homeURL());
+  if(h)history.pushState({qw:1},'','#'+h);
+}catch(e){}}
 function route(h,dir){
   const m=/^list-(\d+)$/.exec(h||''),l=m&&S.lists.find(x=>x.id==m[1]),nv=l?'list':h==='profile'?'profile':'home';
   const from=cur;if(cur!=null&&(!l||l.id!==cur))cleanup(cur);
@@ -775,13 +784,16 @@ function route(h,dir){
   if(l){$('title').value=l.title;headL();render();fit($('title'))}else if(nv==='home'&&kbd&&from!=null){renderHome();setTimeout(()=>document.querySelector(`.lc[data-id="${from}"] .lopen`)?.focus({preventScroll:true}),50)}else if(nv==='profile'){hud();ctx();renderProfile()}else renderHome();
   restoreScroll(dir);hudTitle();requestAnimationFrame(hudSync);setTimeout(hudSync,500);
 }
-function openView(h,dir){stack.push(viewKey());try{location.hash=h}catch(e){}route(h,dir)}
+function openView(h,dir){try{history.pushState({qw:depth()+1},'','#'+h)}catch(e){location.hash=h}route(h,dir)}
 function openList(id,dir){openView('list-'+id,dir)}
+function homeNow(){try{history.replaceState({qw:0},'',homeURL())}catch(e){}route('','fromL')}
 function goBack(){
-  if(stack.length){const prev=stack.pop();try{history.back()}catch(e){}setTimeout(()=>{if(viewKey()!==prev)route(prev,'fromL')},180)}
-  else{try{location.hash=''}catch(e){}route('','fromL')}
+  // назад у застосунку = той самий крок, що й системна «назад», а не новий запис в історії
+  if(depth()>0){const was=viewKey();try{history.back()}catch(e){}setTimeout(()=>{if(viewKey()===was)homeNow()},300)}
+  else homeNow();
 }
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==viewKey()){if(stack.length&&stack[stack.length-1]===h)stack.pop();route(h,'fromL')}});
+const onNav=()=>{const h=location.hash.slice(1);if(h!==viewKey())route(h,'fromL')};
+addEventListener('popstate',onNav);addEventListener('hashchange',onNav);
 $('hud').onclick=e=>{if(e.target.closest('.phint .px')){e.stopPropagation();hideHint();return}hideHint();if(view!=='profile')openView('profile','fromR')};
 // миттєвий відгук на дотик: клас ставимо одразу на pointerdown, не чекаючи :active
 {const hd=$('hud'),off=()=>hd.classList.remove('press');
@@ -984,6 +996,9 @@ function fxRank3(li,cb,it){
   return 420;
 }
 function hideBoss(){$('boss').classList.remove('show')}
+/* опівночі нітро гасне: серія ще жива, але сьогодні її ще не продовжено */
+function armMidnight(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{hud();armMidnight()},m-n)}
+armMidnight();document.addEventListener('visibilitychange',()=>{if(!document.hidden)hud()});
 /* нітро: перший виконаний квест дня подовжує серію */
 const NITRO_MILES=[7,14,30,50,100,200,365];let nitroT=[];
 function nitro(from,to){
@@ -1023,7 +1038,7 @@ function complete(it,li){
     $('lvup').classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>$('lvup').classList.remove('show'),2800)},r===3?2000:500)}
   else replay($('lvbox'),'bump');
   const stAfter=streak();
-  if(newDay&&stAfter>stBefore){$('streak').textContent=stBefore;$('nos').classList.toggle('off',!stBefore);
+  if(newDay&&stAfter>stBefore){$('streak').textContent=stBefore;$('nos').classList.add('off');
     setTimeout(()=>nitro(stBefore,stAfter),after>before?(r===3?2000:500)+2900:r===3?2700:600)}
   setTimeout(()=>collapse(li,()=>{if(cur===L.id)render(it.id)}),wait);
 }
@@ -1250,7 +1265,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventLi
 
 /* ---- позиція прокрутки: зберігається для кожного екрана й переживає перезапуск застосунку ---- */
 // (відкриття екрана «вперед» — з початку; «назад», перезапуск чи повернення з іншої апки — туди, де був)
-route(firstView(),'fromL');
+{const h0=firstView();initHistory(h0);route(h0,'fromL')}
 setTimeout(showHint,900);
 }
 </script>
