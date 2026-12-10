@@ -57,6 +57,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .br,.it::before,.lc::before,.cat::before{--c:var(--a);--s:14px;background:linear-gradient(var(--c),var(--c)) 0 0/var(--s) 2px,linear-gradient(var(--c),var(--c)) 0 0/2px var(--s),linear-gradient(var(--c),var(--c)) 100% 0/var(--s) 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--s),linear-gradient(var(--c),var(--c)) 0 100%/var(--s) 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--s),linear-gradient(var(--c),var(--c)) 100% 100%/var(--s) 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--s);background-repeat:no-repeat}
 .it::before,.lc::before,.cat::before{content:"";position:absolute;inset:-12px -6px;opacity:0;pointer-events:none;--s:12px;transition:inset .25s cubic-bezier(.2,1.4,.4,1),opacity .15s}
 .it.on::before,.lc:hover::before,.lc:focus-within::before,.cat.sel::before{opacity:1;inset:-3px}
+/* тап/клік по рядку: дужки просто проявляються на місці, без «пружини»; пружина лишається для стрілок на клавіатурі */
+.it.calm::before{transition:opacity .1s,inset 0s .1s}
+.it.calm.on::before{transition:opacity .1s,inset 0s}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* HUD — тонкий рядок нагорі; коли плашка екрана відʼїжджає, її назва заїжджає в рядок */
 html{scroll-padding-top:64px}
@@ -98,7 +101,7 @@ html{scroll-padding-top:64px}
 .xpn{flex:none;font-size:13px;font-weight:700;white-space:nowrap}
 .xpn s{text-decoration:none;color:var(--dim)}
 .hud.merged .xpn{display:none}
-.nos{position:relative;flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--cy);text-shadow:0 0 6px #2ee6ff99}
+.nos{position:relative;flex:none;display:flex;align-items:center;gap:2px;align-self:stretch;padding:0 6px;margin:0 -6px;cursor:pointer;font-size:13px;font-weight:800;color:var(--cy);text-shadow:0 0 6px #2ee6ff99}
 .nos svg{width:18px;height:18px;filter:drop-shadow(0 0 4px var(--cy))}
 .nos.off{color:#2c5a62;text-shadow:none}.nos.off svg{filter:none}
 /* НІТРО: анімація, коли серія днів зростає */
@@ -130,6 +133,8 @@ html{scroll-padding-top:64px}
 .ncall>*{transform:skewX(10deg)}
 .ncall b{font-weight:800;font-size:15px;font-stretch:75%;color:#e9fdff;text-shadow:0 0 8px var(--cy);letter-spacing:.04em}
 .ncall span{font-size:13px;color:#9ff6ff}
+.ncall.ntip{flex-direction:column;align-items:flex-start;gap:0;padding:6px 14px;white-space:normal;max-width:min(330px,calc(100vw - 24px));animation:ncin .35s cubic-bezier(.2,1.5,.4,1) both,ncout .3s ease-in 3.2s forwards}
+.ncall.ntip.dim{background:linear-gradient(90deg,#071c20,#0b2a30);border-color:#2c7884;box-shadow:none}
 @keyframes ncin{from{opacity:0;transform:skewX(-10deg) translateX(40px)}}
 @keyframes ncout{to{opacity:0;transform:skewX(-10deg) translateX(-30px)}}
 .nmile{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
@@ -243,7 +248,7 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 @keyframes cin{from{opacity:0;transform:translateX(-24px) skewX(-6deg)}}
 .lc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .45s ease-out}
 .lc.press{transform:scale(.975)}
-.lc.press::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:var(--a);box-shadow:0 0 8px var(--a);animation:hold .48s linear forwards}
+.lc.press::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:var(--a);box-shadow:0 0 8px var(--a);animation:hold .33s linear .22s both}
 @keyframes hold{from{width:0}to{width:100%}}
 .lc.held{z-index:44;transform:scale(1.02);border-color:var(--a);box-shadow:0 0 24px #ffb02e66;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 .lc.pinned{background:var(--scan),linear-gradient(90deg,#2b1c06,#0e0a04);border-color:#6b4a14}
@@ -310,9 +315,9 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .mark path{stroke:transparent}
 .rk.pop svg{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
 .it.in{animation:rin .6s}
-.it.press{transform:scale(.985);transition:transform .45s ease-out;-webkit-user-select:none;user-select:none}
+.it.press{transform:scale(.985);transition:transform .33s ease-out .22s;-webkit-user-select:none;user-select:none}
 .it.press .tx{-webkit-user-select:none;user-select:none}
-.it.press::after{content:"";position:absolute;left:0;bottom:0;height:2px;background:var(--a);box-shadow:0 0 8px var(--a);animation:hold .45s linear forwards}
+.it.press::after{content:"";position:absolute;left:0;bottom:0;height:2px;background:var(--a);box-shadow:0 0 8px var(--a);animation:hold .33s linear .22s both}
 .it.drag{z-index:30;background:var(--scan),linear-gradient(90deg,#3a2508,#160e03);box-shadow:0 12px 30px #000d,0 0 18px #ffb02e55;transition:none}
 .it.drag::before{opacity:1;inset:-3px}
 body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
@@ -496,7 +501,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -523,7 +528,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -709,7 +714,7 @@ function lpCancel(){clearTimeout(lpT);lpT=null;if(lpCard)lpCard.classList.remove
 $('lists').addEventListener('pointerdown',e=>{
   lpFired=false;const c=e.target.closest('.lc');if(!c||e.button>0)return;
   lpCancel();lpCard=c;lpX=e.clientX;lpY=e.clientY;c.classList.add('press');
-  lpT=setTimeout(()=>{const card=lpCard;lpCancel();if(card){lpFired=true;openCM(card)}},480);
+  lpT=setTimeout(()=>{const card=lpCard;lpCancel();if(card){lpFired=true;openCM(card)}},550);
 });
 $('lists').addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>8)lpCancel()});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('lists').addEventListener(t,lpCancel));
@@ -768,11 +773,25 @@ const viewKey=()=>view==='list'?'list-'+cur:view==='profile'?'profile':'';
    на Android веде на екран списків, а не закриває апку; qw — глибина екрана в нашій історії */
 const depth=()=>(history.state&&history.state.qw)||0;
 const homeURL=()=>location.pathname+location.search;
+/* Chrome пропускає записи історії, додані без дотику користувача. Тому коли Android перезапускає апку
+   одразу на списку, запис «списки» під ним додаємо лише з першим дотиком, а до того системну «назад»
+   ловить CloseWatcher і веде на екран списків. */
+let backCW=null,needBase=false;
+function dropCW(){try{backCW&&backCW.destroy()}catch(e){}backCW=null}
 function initHistory(h){try{
   if(depth()>0)return; // перезавантаження посеред нашої історії — записи вже є
-  history.replaceState({qw:0},'',homeURL());
-  if(h)history.pushState({qw:1},'','#'+h);
+  if(!h){history.replaceState({qw:0},'',homeURL());return}
+  history.replaceState({qw:0},'','#'+h);needBase=true;
+  if('CloseWatcher' in window&&matchMedia('(pointer:coarse)').matches){backCW=new CloseWatcher();backCW.onclose=()=>{backCW=null;needBase=false;if(view!=='home')homeNow()}}
 }catch(e){}}
+function fixBase(){
+  if(!needBase)return;
+  if(navigator.userActivation&&!navigator.userActivation.isActive)return;
+  needBase=false;dropCW();
+  if(view==='home'||depth()>0)return;
+  try{const h=location.hash;history.replaceState({qw:0},'',homeURL());history.pushState({qw:1},'',h)}catch(e){}
+}
+['pointerup','mousedown','touchend','keydown'].forEach(t=>addEventListener(t,fixBase,{capture:true,passive:true}));
 function route(h,dir){
   const m=/^list-(\d+)$/.exec(h||''),l=m&&S.lists.find(x=>x.id==m[1]),nv=l?'list':h==='profile'?'profile':'home';
   const from=cur;if(cur!=null&&(!l||l.id!==cur))cleanup(cur);
@@ -786,7 +805,7 @@ function route(h,dir){
 }
 function openView(h,dir){try{history.pushState({qw:depth()+1},'','#'+h)}catch(e){location.hash=h}route(h,dir)}
 function openList(id,dir){openView('list-'+id,dir)}
-function homeNow(){try{history.replaceState({qw:0},'',homeURL())}catch(e){}route('','fromL')}
+function homeNow(){needBase=false;dropCW();try{history.replaceState({qw:0},'',homeURL())}catch(e){}route('','fromL')}
 function goBack(){
   // назад у застосунку = той самий крок, що й системна «назад», а не новий запис в історії
   if(depth()>0){const was=viewKey();try{history.back()}catch(e){}setTimeout(()=>{if(viewKey()===was)homeNow()},300)}
@@ -797,7 +816,7 @@ addEventListener('popstate',onNav);addEventListener('hashchange',onNav);
 $('hud').onclick=e=>{if(e.target.closest('.phint .px')){e.stopPropagation();hideHint();return}hideHint();if(view!=='profile')openView('profile','fromR')};
 // миттєвий відгук на дотик: клас ставимо одразу на pointerdown, не чекаючи :active
 {const hd=$('hud'),off=()=>hd.classList.remove('press');
- hd.addEventListener('pointerdown',e=>{if(view!=='profile'&&!e.target.closest('.phint .px'))hd.classList.add('press')});
+ hd.addEventListener('pointerdown',e=>{if(view!=='profile'&&!e.target.closest('.phint .px,#nos'))hd.classList.add('press')});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>hd.addEventListener(t,()=>setTimeout(off,90)));}
 // одноразова підказка про профіль при першому запуску
 const HINT_K='quests-hint-prof';let hintT=0;
@@ -955,11 +974,13 @@ function render(fresh){
   ro.disconnect();document.querySelectorAll('.tx').forEach(t=>{fit(t);t._w=Math.round(t.clientWidth);ro.observe(t)});hud();ctx();
 }
 function focusItem(id,pos){const t=document.querySelector(`.it[data-id="${id}"] .tx`);if(!t)return;t.focus();const p=pos==null?t.value.length:pos;t.setSelectionRange(p,p)}
+let ptrAt=0;addEventListener('pointerdown',()=>ptrAt=Date.now(),true);addEventListener('keydown',()=>ptrAt=0,true);
 function setActive(id){
   if(active===id)return;
   const prev=active;active=id;
   if(prev!=null){const L=curL(),it=L&&L.items.find(i=>i.id===prev);if(it&&!it.t.trim()){L.items=L.items.filter(i=>i!==it);save();const pl=document.querySelector(`.it[data-id="${prev}"]`);if(pl)collapse(pl,()=>{pl.remove();if(!L.items.some(i=>!i.done))render()})}}
-  document.querySelectorAll('.it').forEach(li=>{const was=li.classList.contains('on'),on=+li.dataset.id===id;if(was!==on){li.classList.toggle('on',on);fit(li.querySelector('.tx'))}});ctx();
+  const calm=Date.now()-ptrAt<800;
+  document.querySelectorAll('.it').forEach(li=>{const was=li.classList.contains('on'),on=+li.dataset.id===id;if(was!==on){li.classList.toggle('calm',calm);li.classList.toggle('on',on);fit(li.querySelector('.tx'))}});ctx();
 }
 const item=el=>{const li=el.closest('.it');return li&&items().find(i=>i.id==li.dataset.id)};
 
@@ -999,6 +1020,17 @@ function hideBoss(){$('boss').classList.remove('show')}
 /* опівночі нітро гасне: серія ще жива, але сьогодні її ще не продовжено */
 function armMidnight(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{hud();armMidnight()},m-n)}
 armMidnight();document.addEventListener('visibilitychange',()=>{if(!document.hidden)hud()});
+/* тап по балону — пояснення, що з серією */
+function nosTip(){
+  const hd=$('hud'),st=streak(),lit=st>0&&S.days.includes(today());
+  hd.querySelectorAll('.ncall').forEach(x=>x.remove());
+  const c=document.createElement('div');c.className='ncall ntip'+(lit?'':' dim');c.setAttribute('role','status');
+  c.innerHTML=`<b>${T('nitro').replace('!','')}</b><span>${!st?T('nitroTip0'):lit?T('nitroTipLit',st):T('nitroTipWait',st)}</span>`;
+  hd.appendChild(c);setTimeout(()=>c.remove(),3600);buzz(8);
+}
+$('nos').setAttribute('role','button');$('nos').tabIndex=0;
+$('nos').addEventListener('click',e=>{e.stopPropagation();hideHint();nosTip()});
+$('nos').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();nosTip()}});
 /* нітро: перший виконаний квест дня подовжує серію */
 const NITRO_MILES=[7,14,30,50,100,200,365];let nitroT=[];
 function nitro(from,to){
@@ -1128,7 +1160,7 @@ function pressStart(e){
   // у полі, яке зараз редагуєш, довгий тап пальцем лишається системним виділенням тексту
   if(e.pointerType==='touch'&&e.target.classList.contains('tx')&&document.activeElement===e.target)return;
   pressCancel();
-  P={li,x:e.clientX,y:e.clientY,cy:e.clientY,id:e.pointerId,t:setTimeout(dragStart,450)};li.classList.add('press');
+  P={li,x:e.clientX,y:e.clientY,cy:e.clientY,id:e.pointerId,t:setTimeout(dragStart,550)};li.classList.add('press');
 }
 function pressCancel(){if(!P)return;clearTimeout(P.t);P.li.classList.remove('press');P=null}
 function dragStart(){
