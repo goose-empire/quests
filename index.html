@@ -962,6 +962,10 @@ function caretLine(t){
   return {line,lines};
 }
 function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+// шрифт Martian Mono ширший за запасний: коли він довантажився, рядки можуть перенестись — перераховуємо висоту
+const refitAll=()=>document.querySelectorAll('textarea.tx,#title').forEach(t=>{if(t.offsetParent)fit(t)});
+if(document.fonts){document.fonts.ready.then(refitAll);document.fonts.addEventListener('loadingdone',refitAll)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(refitAll)});
 const ro=new ResizeObserver(es=>es.forEach(e=>{const t=e.target,w=Math.round(e.contentRect.width);if(t._w!==w){t._w=w;fit(t)}}));
 function render(fresh){
   const L=curL();if(!L)return;
