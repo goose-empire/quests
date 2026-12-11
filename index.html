@@ -36,7 +36,7 @@
    PICTURE: самі списки — картки з іконками на головному, квести всередині
    COLOUR and TYPE: чорний, бурштин #ffb02e, помаранч #ff8a1f, гарячий #ff5a1f; Martian Mono
    LAYOUT: одна колонка до 600px, нижня панель підказок закріплена */
-:root{color-scheme:dark;--cy:#2ee6ff;--dlg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M-13 13L13-13M0 26L26 0M13 39L39 13' stroke='%23262622' stroke-opacity='1' stroke-width='9.2'/%3E%3C/svg%3E") #141412;--diag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M-13 13L13-13M0 26L26 0M13 39L39 13' stroke='%23000' stroke-opacity='.18' stroke-width='9.2'/%3E%3C/svg%3E");--dlgT:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M-13 13L13-13M0 26L26 0M13 39L39 13' stroke='%23262622' stroke-opacity='.95' stroke-width='9.2'/%3E%3C/svg%3E");--warm:linear-gradient(90deg,#8f5c1a,#704714 55%,#4a2f0d);--hotband:linear-gradient(90deg,#c98425,#a86a1a 60%,#6b4512);--bg:#000;--ink:#ffe2a8;--dim:#a58a58;--line:#3b2d14;--a:#ffb02e;--a2:#ff8a1f;--hot:#ff5a1f;--band:linear-gradient(90deg,#c98425e6,#b9771fb3 55%,#a86a1a40);--glow:0 0 8px #ffb02e99;--mono:"Martian Mono",ui-monospace,monospace;--scan:repeating-linear-gradient(0deg,#0000 0 2px,#00000040 2px 3px)}
+:root{color-scheme:dark;--cy:#2ee6ff;--dlg:linear-gradient(-45deg,#262622 25%,#141412 25% 50%,#262622 50% 75%,#141412 75%) 0 0/26px 26px;--diag:linear-gradient(-45deg,#0000002e 25%,#0000 25% 50%,#0000002e 50% 75%,#0000 75%) 0 0/26px 26px;--dlgT:linear-gradient(-45deg,#262622f2 25%,#141412f2 25% 50%,#262622f2 50% 75%,#141412f2 75%) 0 0/26px 26px;--warm:linear-gradient(90deg,#8f5c1a,#704714 55%,#4a2f0d);--hotband:linear-gradient(90deg,#c98425,#a86a1a 60%,#6b4512);--bg:#000;--ink:#ffe2a8;--dim:#a58a58;--line:#3b2d14;--a:#ffb02e;--a2:#ff8a1f;--hot:#ff5a1f;--band:linear-gradient(90deg,#c98425e6,#b9771fb3 55%,#a86a1a40);--glow:0 0 8px #ffb02e99;--mono:"Martian Mono",ui-monospace,monospace;--scan:repeating-linear-gradient(0deg,#0000 0 2px,#00000040 2px 3px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--mono);font-stretch:87.5%;overflow-x:clip;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,#000c)}
@@ -81,7 +81,7 @@ html{scroll-padding-top:64px}
 @keyframes hout{to{opacity:0;transform:translateY(-6px) scale(.95)}}
 .hud.hinted .hgo{animation:nudge 1s ease-in-out 3}
 @keyframes nudge{50%{transform:translateX(5px)}}
-.hud.merged{border-bottom-color:#55553f;background:linear-gradient(90deg,#0000 30%,#000000e6 62%,#000f),var(--dlgT),#141412f2}
+.hud.merged{border-bottom-color:#55553f;background:linear-gradient(90deg,#0000 30%,#000000e6 62%,#000f),var(--dlgT)}
 .hud .tt{flex:0 1 0;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(10px);overflow:hidden;transition:flex-grow .3s cubic-bezier(.2,.8,.2,1),opacity .25s,transform .3s}
 #hudIco{flex:none;display:flex}
 .hud .tt svg{flex:none;width:20px;height:20px;color:#f2efe6}
@@ -394,7 +394,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 </div>
 
 <style>
-.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:600px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000 70%,#0000);z-index:10;will-change:transform;contain:layout paint}
+.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:600px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000 70%,#0000);z-index:10;transform:translate3d(-50%,0,0);backface-visibility:hidden}
 .bar2{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px 4px 6px;background:var(--diag),var(--warm)}
 .key{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;min-height:44px;padding-left:4px;white-space:nowrap}
 .key kbd{font:800 12px/1 var(--mono);font-stretch:75%;background:#000;color:var(--a);border:2px solid var(--a);padding:6px 7px}
