@@ -62,7 +62,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .it.calm.on::before{transition:opacity .1s,inset 0s}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* HUD — тонкий рядок нагорі; коли плашка екрана відʼїжджає, її назва заїжджає в рядок */
-html{scroll-padding-top:64px}
+html{scroll-padding-top:64px;overflow-x:clip}
 .hud{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;height:calc(44px + env(safe-area-inset-top));margin:-18px -12px 10px;padding:env(safe-area-inset-top) 14px 0 12px;background:#000e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .hud.inprof{cursor:default}
 .hgo{flex:none;width:18px;height:18px;margin-right:-4px;color:var(--a);filter:drop-shadow(0 0 4px var(--a));transition:transform .15s}
