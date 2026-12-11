@@ -1,7 +1,7 @@
 // Офлайн-кеш застосунку. Зміни VERSION при кожному оновленні файлів.
-const VERSION = 'quests-v31';
+const VERSION = 'quests-v34';
 const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
+  './icons/icon-192-v2.png', './icons/icon-512-v2.png', './icons/maskable-512-v2.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
