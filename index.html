@@ -262,6 +262,25 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .lt{display:block;font-weight:700;font-stretch:75%;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.3}
 .lm{display:block;font-size:13px;color:var(--dim)}
 .lseg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:7px;margin-top:7px}
+/* індикатор: скільки квестів ще відкрито (однаково на картці й у шапці) */
+.ind{flex:none;min-width:28px;text-align:right;font-weight:800;font-size:18px;font-stretch:75%;line-height:1;color:#f2efe6;text-shadow:2px 2px 0 #000}
+.ind.clean{text-shadow:none}
+.clr{display:inline-block;padding:3px 7px 2px;font-size:13px;font-weight:800;letter-spacing:.08em;color:#120c03;background:var(--a);transform:skewX(-10deg) rotate(-4deg);box-shadow:0 0 0 2px #120c03,0 0 0 3px var(--a),0 0 10px #ffb02e88;text-shadow:none}
+.clr>span{display:block;transform:skewX(10deg)}
+.ltop{display:flex;align-items:center;gap:10px}.ltt{flex:1;min-width:0}
+.head .ind{margin:0 2px 0 6px}
+.dtog .lseg{margin:0 0 0 auto;width:120px;height:6px}
+.dtog .dof{color:#cfcab8}
+.sug{margin-top:-10px;padding:10px 12px 8px;border:1px solid #6b4a14;border-top:0;background:var(--diag),linear-gradient(90deg,#2b1c06,#120c03);font-size:13px;color:#e8e6dc;list-style:none}
+.sug b{color:#ffd27a}
+.sug .row{display:flex;gap:8px;margin-top:8px}
+.sug button{min-height:40px;padding:0 16px;font-weight:800;font-size:13px;text-transform:uppercase;border:2px solid var(--a);color:var(--a)}
+.sug button.yes{background:var(--a);color:#120c03}
+.menu .inf{width:20px;text-align:center;font-size:20px;line-height:1;font-weight:800;color:var(--a)}
+.menu .sw{margin-left:auto;flex:none;width:40px;height:22px;border:2px solid #55553f;position:relative;background:#000}
+.menu .sw i{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#55553f;transition:transform .2s,background .2s}
+.menu [aria-checked=true] .sw{border-color:var(--a)}.menu [aria-checked=true] .sw i{transform:translateX(18px);background:var(--a);box-shadow:var(--glow)}
+.menu .mhelp{display:block;padding:0 12px 10px 44px;font-size:13px;color:var(--dim);max-width:280px}
 .pinb{flex:none;width:48px;display:grid;place-items:center;color:#6d5a37}
 .pinb svg{width:22px;height:22px}
 .pinb:hover{color:var(--a)}
@@ -388,8 +407,10 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 </style>
 <section class="view" id="listv" hidden>
 <main class="card" id="card">
-  <div class="head"><button class="hico" id="catBtn" data-ta="catAria" aria-label="Категорія списку"></button><textarea class="title" id="title" rows="1" maxlength="80" data-tp="titlePh" data-ta="titlePh" placeholder="Назва списку" aria-label="Назва списку"></textarea><button class="hb" id="pinL" data-ta="pinList" aria-label="Закріпити список"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg></button><button class="hb" id="moreL" data-ta="moreAria" aria-label="Дії зі списком" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
+  <div class="head"><button class="hico" id="catBtn" data-ta="catAria" aria-label="Категорія списку"></button><textarea class="title" id="title" rows="1" maxlength="80" data-tp="titlePh" data-ta="titlePh" placeholder="Назва списку" aria-label="Назва списку"></textarea><span class="ind" id="hInd" role="img"></span><button class="hb" id="pinL" data-ta="pinList" aria-label="Закріпити список"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg></button><button class="hb" id="moreL" data-ta="moreAria" aria-label="Дії зі списком" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
     <div class="menu" id="menuL" role="menu" hidden>
+      <button role="menuitemcheckbox" id="infL" aria-checked="false"><span class="inf" aria-hidden="true">∞</span><span data-t="infList">Безмежний список</span><span class="sw" aria-hidden="true"><i></i></span></button>
+      <small class="mhelp" data-t="infHelp">Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.</small>
       <button role="menuitem" id="archL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="archTxt" data-t="archive">Архівувати</span></button>
       <button role="menuitem" id="delL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span data-t="delList">Видалити список</span></button>
     </div></div>
@@ -397,7 +418,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <ul class="list" id="act"></ul>
   <button class="add" id="add"><span>+</span><b data-t="newQuest" style="font-weight:inherit">Новий квест</b></button>
   <div id="doneWrap">
-    <button class="dtog" id="dtog" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span id="dcount">Виконано: 0</span></button>
+    <button class="dtog" id="dtog" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span id="dcount">Виконано: 0</span><span class="lseg" id="dseg" aria-hidden="true"></span></button>
     <ul class="list done" id="done"></ul>
   </div>
 </main>
@@ -559,7 +580,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',infList:'Безмежний список',infHelp:'Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.',infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:'Так',no:'Ні',openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:'Усе виконано',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -586,7 +607,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',infList:'Endless list',infHelp:'For lists that never end, like shopping. No progress bar — just what’s left.',infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:'Yes',no:'No',openA:n=>n+(n===1?' open quest':' open quests'),allClear:'All done',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -696,18 +717,24 @@ function ctx(){
 let homeView=(()=>{try{return localStorage.getItem('quests-homeview')||'list'}catch(e){return 'list'}})();
 const VIEW_GRID='<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1"/><rect x="13" y="4" width="7" height="5" rx="1"/><rect x="4" y="15" width="7" height="5" rx="1"/><rect x="13" y="11" width="7" height="9" rx="1"/></svg>';
 const VIEW_LIST='<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/></svg>';
+/* скільки квестів ще відкрито — однаково на картці й у шапці списку */
+function indHTML(l){const n=l.items.filter(x=>!x.done).length,clean=!n&&l.items.length;
+  return `<span class="ind${clean?' clean':''}" role="img" aria-label="${clean?T('allClear'):T('openA',n)}"><span aria-hidden="true">${clean?'<span class="clr"><span>CLEAR</span></span>':n}</span></span>`}
+// схоже на безмежний список: його вже закривали повністю й знову поповнили, або виконано вдвічі більше, ніж відкрито
+function askInf(l){if(l.inf||l.infAsk||l.archived||homeView==='grid')return false;const n=l.items.filter(x=>!x.done).length,d=l.items.length-n;
+  return n>0&&((l.clr&&n>=2)||(d>=2*n&&l.items.length>=15))}
 function card(l,i){
   const a=l.items.filter(x=>!x.done),d=l.items.length-a.length,on=l.items.length?Math.round(d/l.items.length*10):0;
-  const t=esc(l.title||T('untitled')),meta=`${cat(l.cat).n} · ${d}/${l.items.length}${l.sample?' · '+T('sample'):''}`;
+  const t=esc(l.title||T('untitled')),meta=`${cat(l.cat).n}${l.sample?' · '+T('sample'):''}`,seg=l.inf||!l.items.length?'':`<span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span>`;
   const btn=l.archived?`<button class="pinb unarch" aria-label="${T('unarchive')}">${UNARCH}</button>`:`<button class="pinb" aria-pressed="${!!l.pinned}" aria-label="${l.pinned?T('unpin'):T('pinTop')}">${PIN}</button>`;
   const cls=`lc${l.pinned?' pinned':''}${l.archived?' arch':''}${homeView==='grid'?' pv':''}`;
   if(homeView==='grid'){
     const items=a.slice(0,5).map(x=>`<span class="pvi"><i></i><b>${esc(x.t||'…')}</b>${x.r>1?`<span class="mark chev r${x.r}">${CHEV}</span>`:''}</span>`).join('');
     return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="lt">${t}</span></span>`+
       (a.length?`<span class="pvl">${items}</span>${a.length>5?`<span class="pvm">${T('more',a.length-5)}</span>`:''}`:`<span class="pve">${l.items.length?T('allDone'):T('empty')}</span>`)+
-      `<span class="lm">${meta}</span></button>${btn}</li>`;
+      `<span class="lm">${meta}</span>${seg}</button>${btn}</li>`;
   }
-  return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="ico">${ICO(cat(l.cat).s)}</span><span class="lx"><span class="lt">${t}</span><span class="lm">${meta}</span><span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span></span></button>${btn}</li>`;
+  return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="ico">${ICO(cat(l.cat).s)}</span><span class="lx"><span class="ltop"><span class="ltt"><span class="lt">${t}</span><span class="lm">${meta}</span></span>${indHTML(l)}</span>${seg}</span></button>${btn}</li>${askInf(l)?`<li class="sug span" role="status" data-id="${l.id}">${T('infAsk',t)}<div class="row"><button class="yes" data-inf="1">${T('yes')}</button><button data-inf="0">${T('no')}</button></div></li>`:''}`;
 }
 $('viewT').onclick=()=>{homeView=homeView==='grid'?'list':'grid';try{localStorage.setItem('quests-homeview',homeView)}catch(e){}buzz(8);renderHome();replay($('viewT'),'pop')};
 function renderHome(){
@@ -760,6 +787,7 @@ function delList(l){
 let lpFired=false;
 $('lists').addEventListener('click',e=>{
   if(lpFired){lpFired=false;e.preventDefault();return}
+  {const b=e.target.closest('[data-inf]');if(b){const l=S.lists.find(x=>x.id==b.closest('.sug').dataset.id);if(l){if(b.dataset.inf==='1')l.inf=true;l.infAsk=true;save(false);buzz(8);flip(renderHome)}return}}
   if(e.target.closest('.atog')){S.archOpen=!S.archOpen;save();flip(renderHome);return}
   const li=e.target.closest('.lc');if(!li)return;const l=S.lists.find(x=>x.id==li.dataset.id);if(!l)return;
   if(e.target.closest('.unarch'))unarchList(l);
@@ -911,9 +939,12 @@ function newList(){
 }
 
 /* ---- шапка списку ---- */
-function headL(){const l=curL();$('catBtn').innerHTML=ICO(cat(l.cat).s);$('archN').hidden=!l.archived;$('pinL').hidden=!!l.archived;$('archTxt').textContent=l.archived?T('unarchive'):T('archive');$('pinL').setAttribute('aria-pressed',!!l.pinned);$('pinL').setAttribute('aria-label',l.pinned?T('unpinList'):T('pinList'));if(typeof hudTitle==='function')hudTitle()}
+function headL(){const l=curL();infUI();$('catBtn').innerHTML=ICO(cat(l.cat).s);$('archN').hidden=!l.archived;$('pinL').hidden=!!l.archived;$('archTxt').textContent=l.archived?T('unarchive'):T('archive');$('pinL').setAttribute('aria-pressed',!!l.pinned);$('pinL').setAttribute('aria-label',l.pinned?T('unpinList'):T('pinList'));if(typeof hudTitle==='function')hudTitle()}
 $('catBtn').onclick=()=>openPicker(curL().cat);
 $('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save(false);headL();replay($('pinL'),'pop');buzz(10);if(l.pinned)sparks(...centre($('pinL')),10,30,['#ffd27a','#ffb02e'])};
+function infUI(){const l=curL();if(!l)return;const h=$('hInd'),x=document.createElement('div');x.innerHTML=indHTML(l);const n=x.firstChild;h.className=n.className;h.setAttribute('aria-label',n.getAttribute('aria-label'));h.innerHTML=n.innerHTML;
+  $('infL').setAttribute('aria-checked',!!l.inf)}
+$('infL').onclick=()=>{const l=curL();l.inf=!l.inf;l.infAsk=true;save(false);buzz(8);render();replay($('infL'),'pop')};
 function closeMenu(){$('menuL').hidden=true;$('moreL').setAttribute('aria-expanded','false')}
 $('moreL').onclick=()=>{const m=$('menuL');m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menuL,#moreL'))closeMenu()});
@@ -932,7 +963,7 @@ $('delL').onclick=()=>{
 $('title').oninput=e=>{const t=e.target;if(/\n/.test(t.value))t.value=t.value.replace(/\n+/g,' ');const l=curL();l.title=t.value;l.sample=false;fit(t);save();hudTitle()};
 $('title').onfocus=()=>setActive(null);
 $('title').onkeydown=e=>{const T=e.target,atEnd=T.selectionStart===T.value.length&&T.selectionEnd===T.value.length;if(e.key==='ArrowDown'&&!e.shiftKey){const cl=caretLine(T);if(cl.line<cl.lines-1)return}
-  if(e.key==='Enter'||e.key==='ArrowDown'&&!e.shiftKey||e.key==='ArrowRight'&&!e.shiftKey&&atEnd){e.preventDefault();const f=document.querySelector('#act .tx,#done .tx');if(f){f.focus();const q=e.key==='ArrowRight'?0:f.value.length;f.setSelectionRange(q,q)}else T.blur()}};
+  if(e.key==='Enter'||e.key==='ArrowDown'&&!e.shiftKey||e.key==='ArrowRight'&&!e.shiftKey&&atEnd){e.preventDefault();const f=document.querySelector('#act .tx'+(e.key==='Enter'?'':',#done .tx'));if(f){f.focus();const q=e.key==='ArrowRight'?0:f.value.length;f.setSelectionRange(q,q)}else if(e.key==='Enter')$('add').click();else T.blur()}};  // у новому (порожньому) списку Enter одразу створює перший квест
 const tro=new ResizeObserver(()=>{const t=$('title'),w=t.clientWidth;if(t._w!==w){t._w=w;fit(t)}});tro.observe($('title'));
 
 /* ---- профіль ---- */
@@ -1161,7 +1192,9 @@ function render(fresh){
   $('act').innerHTML=a.length?a.map(row).join(''):'<li class="empty">'+(L.items.length?T('trackClear'):T('emptyList'))+'</li>';
   $('done').innerHTML=L.open?d.map(row).join(''):'';
   $('doneWrap').style.display=d.length?'':'none';
-  $('dcount').textContent=T('doneN',d.length);$('dtog').setAttribute('aria-expanded',L.open);
+  $('dcount').innerHTML=esc(T('doneN',d.length))+(!L.inf&&L.items.length?`<span class="dof">/${L.items.length}</span>`:'');
+  {const on=L.items.length?Math.round(d.length/L.items.length*10):0;$('dseg').hidden=!!L.inf;$('dseg').innerHTML='<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}
+  infUI();$('dtog').setAttribute('aria-expanded',L.open);
   if(fresh){const li=document.querySelector(`.it[data-id="${fresh}"]`);if(li)li.classList.add('in')}
   ro.disconnect();document.querySelectorAll('.tx').forEach(t=>{fit(t);t._w=Math.round(t.clientWidth);ro.observe(t)});hud();ctx();
 }
@@ -1256,7 +1289,7 @@ function complete(it,li){
   const L=curL(),before=lv(S.xp).l,cb=li.querySelector('.cb'),r=it.r,newDay=!S.days.includes(today()),stBefore=streak();
   li.classList.add('chk');li.classList.remove('on');
   it.done=true;it.day=today();S.xp+=XP[r];if(!S.days.includes(it.day))S.days.push(it.day);S.log.push({id:it.id,lid:L.id,d:it.day,r,c:L.cat});
-  if(active===it.id)active=null;L.sample=false;save();
+  if(active===it.id)active=null;L.sample=false;if(!L.items.some(x=>!x.done))L.clr=true;save();
   const wait=r===1?fxRank1(li,cb):r===2?fxRank2(li,cb):fxRank3(li,cb,it);
   hud();ctx();replay($('seg'),'glow');
   const after=lv(S.xp).l;
