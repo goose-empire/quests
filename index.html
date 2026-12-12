@@ -295,7 +295,7 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .it.chk .cb svg,.done .cb svg{stroke-dashoffset:0}
 .done .cb span{background:#6b4a14;border-color:#6b4a14;box-shadow:none}
 .body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.tx{flex:1;width:100%;border:0;background:none;resize:none;outline:none;padding:10px 0;line-height:24px;min-height:44px;overflow:hidden;display:block;caret-color:var(--a)}
+.tx{flex:none;width:100%;border:0;background:none;resize:none;outline:none;padding:10px 0;line-height:24px;min-height:44px;overflow:hidden;display:block;caret-color:var(--a)}
 .tx::placeholder{color:#a58a5888}
 .done .tx{color:#7d6842;text-decoration:line-through}
 @media (hover:hover) and (pointer:fine){
@@ -1090,7 +1090,7 @@ async function drawViewer(anim){
   VW.i=Math.max(0,Math.min(VW.i,a.length-1));const m=a[VW.i],n=a.length,src=await vSrc(m);if(!VW)return;
   $('vw').innerHTML=`<div class="head"><div class="hico">${m.qr?QRI:IMGI}</div><div class="htitle">${esc(VW.q.t||T('newQuest'))}</div>${n>1?`<span class="vn">${VW.i+1}/${n}</span>`:''}<button class="vx" id="vx" aria-label="${T('vClose')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="stage" id="stage">${src?`<div class="vcard${m.qr?' qr':''}${anim?' in':''}" id="vcard"><img src="${src}" alt=""></div>`:`<p class="vtip" id="vcard">${T('vOff')}</p>`}${n>1?`<button class="vnav l" data-vn="-1" aria-label="${T('vPrev')}"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="vnav r" data-vn="1" aria-label="${T('vNext')}"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`:''}</div>
-  ${m.qr?`<p class="vtip">${T('vQR')}</p>`:''}<p class="vhint">${T('vHint')}${n>1?T('vHintN'):''}</p>
+  <p class="vhint">${T('vHint')}${n>1?T('vHintN'):''}</p>
   <div class="vfoot"><div class="bar2"><button class="key" id="vclose"><kbd>Esc</kbd>${T('vClose')}</button><button class="key del" id="vdel"><kbd>Del</kbd>${T('vDel')}</button></div></div>`;
 }
 const vStep=d=>{const n=ATT.list(VW.item).length;if(n<2)return;VW.i=(VW.i+d+n)%n;drawViewer(true)};
