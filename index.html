@@ -247,7 +247,7 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .lc.pv .lm{margin-top:8px}
 .lc{position:relative;display:flex;align-items:stretch;background:var(--scan),linear-gradient(90deg,#191104,#0a0703);border:1px solid var(--line);animation:cin .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i)*45ms)}
 @keyframes cin{from{opacity:0;transform:translateX(-24px) skewX(-6deg)}}
-.quiet .lc,.quiet .it.in,.quiet .pvcol>*{animation:none!important}
+.lc.still,.it.still,.pvcol>.still{animation:none!important}
 .lc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .45s ease-out}
 .lc.press{transform:scale(.975)}
 .lc.press::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:var(--a);box-shadow:0 0 8px var(--a);animation:hold .33s linear .22s both}
@@ -1482,10 +1482,13 @@ function renderSync(){
 }
 $('syncBox').onclick=e=>{if(e.target.closest('#gIn'))QuestSync&&QuestSync.login();else if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
 function refresh(quiet){
-  closeCM();if(quiet){document.body.classList.add('quiet');clearTimeout(refresh.t);refresh.t=setTimeout(()=>document.body.classList.remove('quiet'),600)}const y0=scrollY;requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>2)scrollTo(0,y0)}); // оновлення з хмари не повинне стрибати на початок
+  closeCM();const y0=scrollY;requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>2)scrollTo(0,y0)}); // оновлення з хмари не повинне стрибати на початок
   if(view==='list'){const l=curL();if(!l){route('');return}if(document.activeElement!==$('title'))$('title').value=l.title;headL();render();fit($('title'))}
   else if(view==='profile'){hud();ctx();renderProfile()}
   else renderHome();
+  // оновлення з хмари чи з іншого вікна — без анімації появи: позначаємо щойно намальовані картки назавжди
+  // (знімати клас потім не можна — анімація тоді стартує заново)
+  if(quiet)document.querySelectorAll('.lc,.pvcol>*,.it.in').forEach(e=>e.classList.add('still'))
 }
 function choose(loc,rem){
   return new Promise(res=>{
