@@ -294,7 +294,8 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 @keyframes cpulse{50%{transform:scale(1.35) rotate(8deg)}}
 .it.chk .cb svg,.done .cb svg{stroke-dashoffset:0}
 .done .cb span{background:#6b4a14;border-color:#6b4a14;box-shadow:none}
-.tx{flex:1;border:0;background:none;resize:none;outline:none;padding:10px 0;line-height:24px;min-height:44px;overflow:hidden;display:block;caret-color:var(--a)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.tx{flex:1;width:100%;border:0;background:none;resize:none;outline:none;padding:10px 0;line-height:24px;min-height:44px;overflow:hidden;display:block;caret-color:var(--a)}
 .tx::placeholder{color:#a58a5888}
 .done .tx{color:#7d6842;text-decoration:line-through}
 @media (hover:hover) and (pointer:fine){
@@ -323,6 +324,59 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .it.drag::before{opacity:1;inset:-3px}
 body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 @keyframes rin{from{background:#ffb02e44}}
+/* рядок квесту їде вліво при свайпі; під ним — «Фото» */
+.slide{position:relative;z-index:1;flex:1;min-width:0;display:flex;align-items:flex-start;gap:4px;transition:transform .25s cubic-bezier(.2,.9,.3,1)}
+.it.sw{overflow:hidden}
+.it.sw .slide{background:#000}
+.it.sw.on .slide{background:var(--scan),linear-gradient(90deg,#3a2508,#160e03)}
+.it.sw.swd .slide{transition:none}
+.it{touch-action:pan-y}
+.under{position:absolute;inset:0;display:none;justify-content:flex-end;background:var(--diag),var(--warm)}
+.it.sw .under{display:flex}
+.under button{width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:#ffb02e;text-shadow:1px 1px 0 #0008}
+.under button svg{width:24px;height:24px}
+.it.full .under{background:var(--diag),linear-gradient(90deg,#4a2f0d,#c98425)}
+.it.full .under button{width:100%;align-items:flex-end;padding-right:22px;color:#fff3d1}
+.it.dropping .slide{box-shadow:inset 0 0 0 2px var(--a)}
+/* кнопка вкладення — не превʼю, а кнопка */
+.att{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;min-height:32px;padding:0 10px 0 6px;font-weight:700;font-size:13px;color:#f2efe6;background:#0a0a08;border:1px solid #55553f}
+.att svg{width:18px;height:18px;color:var(--a);flex:none}
+.att:active{background:var(--diag),var(--warm)}
+.done .att{opacity:.6}
+.att.pop{animation:attpop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes attpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}}
+.att.bump{animation:attbump .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes attbump{40%{transform:scale(1.12)}}
+.att.bye{animation:attbye .32s cubic-bezier(.5,0,.75,.3) forwards}
+@keyframes attbye{35%{transform:scale(1.1);background:#5a1a0a}100%{transform:scale(0);opacity:0}}
+/* перегляд картинки */
+.vw{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#000;opacity:0;pointer-events:none;transition:opacity .2s}
+.vw.open{opacity:1;pointer-events:auto}
+.vw .head{margin:10px 10px 8px}
+.vw .head .htitle{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw .vn{flex:none;font-size:13px;font-weight:700;color:#cfcab8}
+.vx{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#f2efe6}
+.vx svg{width:22px;height:22px}
+.stage{position:relative;flex:1;display:grid;place-items:center;padding:6px 12px;min-height:0;touch-action:none}
+.vcard{max-width:100%;max-height:100%;display:grid;place-items:center;box-shadow:0 10px 40px #000;transform:scale(.92);transition:transform .25s cubic-bezier(.2,1.3,.4,1)}
+.vw.open .vcard{transform:none}
+.vcard.qr{padding:14px;background:#fff}
+.vcard img{display:block;max-width:100%;max-height:calc(100dvh - 250px);min-height:80px;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.vcard.drag{transition:none}
+.vcard.back{transition:transform .25s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+.vcard.fly{transition:transform .28s cubic-bezier(.5,0,.8,.4),opacity .28s}
+.vcard.del{animation:vdel .38s cubic-bezier(.5,0,.75,.3) forwards}
+@keyframes vdel{30%{transform:scale(1.04) rotate(1deg);filter:brightness(1.4)}100%{transform:translateY(60px) scale(.45) rotate(-10deg);opacity:0;filter:brightness(.6)}}
+.vcard.in{animation:vin .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes vin{from{transform:scale(.85);opacity:0}}
+.vnav{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;display:grid;place-items:center;color:var(--a);background:#000a}
+.vnav svg{width:26px;height:26px;stroke-width:3}
+.vnav.l{left:0}.vnav.r{right:0}
+.vtip{margin:6px 14px 0;font-size:13px;color:var(--dim);text-align:center}
+.vhint{margin:4px 0 0;font-size:13px;color:#6f6a5a;text-align:center}
+.vfoot{padding:8px 10px 12px}
+.vfoot .key.del{margin-left:auto}
+.vfoot .key.del kbd{color:#ff6a4a;border-color:#ff6a4a}
 .add{display:flex;align-items:center;width:100%;padding:0 8px;height:44px;color:var(--dim);text-align:left}
 .add span{width:44px;display:grid;place-items:center;font-size:22px}
 .add:hover{color:var(--a)}
@@ -399,7 +453,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .key{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;min-height:44px;padding-left:4px;white-space:nowrap}
 .key kbd{font:800 12px/1 var(--mono);font-stretch:75%;background:#000;color:var(--a);border:2px solid var(--a);padding:6px 7px}
 .ctx{margin-left:auto;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.snack{position:fixed;left:50%;bottom:86px;transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:30;display:flex;align-items:center;gap:16px;background:#120c03;border:1px solid var(--a);box-shadow:var(--glow);padding:4px 6px 4px 14px;font-size:14px;transition:.25s;white-space:nowrap}
+.snack{position:fixed;left:50%;bottom:86px;transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;gap:16px;background:#120c03;border:1px solid var(--a);box-shadow:var(--glow);padding:4px 6px 4px 14px;font-size:14px;transition:.25s;white-space:nowrap}
 .snack.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .snack button{color:var(--a);font-weight:800;min-height:40px;padding:0 10px;text-transform:uppercase}
 </style>
@@ -420,6 +474,8 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <button role="menuitem" data-a="arch"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 4h18v5H3z"/><path d="M10 13h4"/></svg><span id="cmArchT" data-t="archive">Архівувати</span></button>
   <button role="menuitem" data-a="del" class="danger"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span data-t="delList">Видалити список</span></button>
 </div>
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<input type="file" id="attFile" accept="image/*" multiple hidden>
 <div class="snack" id="snack"><span id="snackT"></span><button id="undo" data-t="undo">Скасувати</button></div>
 
 <style>
@@ -502,7 +558,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -529,7 +585,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -942,13 +998,142 @@ $('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;if(b.dataset
 $('cPrev').onclick=()=>step(-1);$('cNext').onclick=()=>step(1);$('cOk').onclick=applyCat;
 $('sheet').onclick=e=>{if(e.target===$('sheet'))closePicker()};
 
+/* ---- картинки до квестів: лише на цьому пристрої, в IndexedDB (localStorage для них замалий) ---- */
+const IMGADD='<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="14" height="13"/><path d="M3.5 16l4.5-4.5 6 6"/><path d="M19.5 2.5v6M16.5 5.5h6"/></svg>';
+const IMGI='<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg>';
+const QRI='<svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>';
+const ATT=(()=>{
+  // idx: квест → [{id,qr,at,r}] (r — картинка поки лише в хмарі). Записи IndexedDB: {id,item,blob,at,qr,up}
+  const idx=new Map();let dbp=null;const TK='quests-att-del';
+  const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('quests-att',1);r.onupgradeneeded=()=>{const st=r.result.createObjectStore('img',{keyPath:'id'});st.createIndex('item','item')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+  const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('img',mode),st=t.objectStore('img');let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})};
+  const key=id=>String(id);
+  const tombs=()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch(e){return []}};
+  const setTombs=a=>{try{localStorage.setItem(TK,JSON.stringify(a))}catch(e){}};
+  function put(m,item){const k=key(item),a=idx.get(k)||[],o=a.find(x=>x.id===m.id);if(o)Object.assign(o,m);else a.push({...m});a.sort((x,y)=>x.at-y.at);idx.set(k,a)}
+  function drop(id){for(const [k,a] of idx){const i=a.findIndex(x=>x.id===id);if(i>=0){a.splice(i,1);if(!a.length)idx.delete(k);return k}}return null}
+  const sync=()=>window.QuestSync&&QuestSync.attPut?QuestSync:null;
+  async function enc(b,max,q){const bm=await createImageBitmap(b),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return await new Promise(ok=>c.toBlob(x=>ok(x),'image/jpeg',q))}
+  async function shrink(f){
+    // у хмарі одна картинка — один документ до 1 МБ, тож тримаємо її до ~850 КБ; дрібні скріншоти й QR лишаємо як є
+    try{const bm=await createImageBitmap(f),m=Math.max(bm.width,bm.height);bm.close&&bm.close();
+      if(f.size<=850e3&&m<=2400)return f;
+      for(const [max,q] of [[1800,.85],[1600,.78],[1400,.7],[1100,.65]]){const b=await enc(f,max,q);if(b&&b.size<=850e3)return b}
+      return await enc(f,900,.6);
+    }catch(e){return f}
+  }
+  async function isQR(b){try{if(!('BarcodeDetector' in window))return false;const d=new BarcodeDetector({formats:['qr_code']}),bm=await createImageBitmap(b);const r=await d.detect(bm);bm.close&&bm.close();return r.length>0}catch(e){return false}}
+  async function upload(r){const Q=sync();if(!Q)return;try{if(await Q.attPut(r)){r.up=true;await tx('readwrite',st=>st.put(r))}}catch(e){}}
+  async function remoteDel(id){const Q=sync();if(!Q)return;try{if(await Q.attDel(id))setTombs(tombs().filter(x=>x!==id))}catch(e){}}
+  const A={
+    list:id=>idx.get(key(id))||[],
+    async load(){try{const all=await tx('readonly',st=>st.getAll());(all||[]).forEach(r=>put({id:r.id,qr:!!r.qr,at:r.at},r.item))}catch(e){}},
+    async add(item,file){const blob=await shrink(file),r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),item:key(item),blob,at:Date.now(),qr:await isQR(blob),up:false};
+      await tx('readwrite',st=>st.put(r));put({id:r.id,qr:r.qr,at:r.at},r.item);upload(r);return r},
+    async get(id){let r=await tx('readonly',st=>st.get(id));
+      if(!r&&sync()){const x=await QuestSync.attGet(id);if(x){const m=[...idx.values()].flat().find(y=>y.id===id);r={id,item:x.item,blob:x.blob,at:x.at||Date.now(),qr:!!x.qr,up:true};await tx('readwrite',st=>st.put(r));if(m)delete m.r}}
+      return r},
+    async del(id){const r=await tx('readonly',st=>st.get(id));await tx('readwrite',st=>st.delete(id));drop(id);setTombs([...new Set([...tombs(),id])]);remoteDel(id);return r},
+    async restore(r){setTombs(tombs().filter(x=>x!==r.id));r.up=false;await tx('readwrite',st=>st.put(r));put({id:r.id,qr:!!r.qr,at:r.at},r.item);upload(r)},
+    async sweep(){ // картинки квестів, яких уже немає (лише коли списки точно звірені з хмарою)
+      if(window.QuestSync&&QuestSync.attReady&&!QuestSync.attReady())return;
+      const live=new Set();S.lists.forEach(l=>l.items.forEach(i=>live.add(key(i.id))));
+      for(const [k,a] of [...idx])if(!live.has(k))for(const m of [...a])await A.del(m.id).catch(()=>{})},
+    /* для sync.js */
+    async pending(){let all=[];try{all=await tx('readonly',st=>st.getAll())||[]}catch(e){}return {put:all.filter(r=>!r.up),del:tombs()}},
+    upload,remoteDel,
+    async remote(metas,full){ // metas: [{id,item,qr,at,gone}]; full — повний список із хмари
+      const touched=new Set();
+      if(full){const ids=new Set(metas.map(m=>m.id)),all=await tx('readonly',st=>st.getAll()).catch(()=>[])||[];
+        for(const r of all)if(r.up&&!ids.has(r.id)){await tx('readwrite',st=>st.delete(r.id));const k=drop(r.id);if(k)touched.add(k)}}  // видалили на іншому пристрої
+      for(const m of metas){
+        if(m.gone){const local=await tx('readonly',st=>st.get(m.id)).catch(()=>null);if(local&&!local.up)continue;if(local)await tx('readwrite',st=>st.delete(m.id));const k=drop(m.id);if(k)touched.add(k);continue}
+        if(tombs().includes(m.id))continue;
+        const have=[...idx.values()].flat().find(x=>x.id===m.id);
+        if(!have){put({id:m.id,qr:!!m.qr,at:m.at||0,r:1},m.item);touched.add(key(m.item))}
+        else if(!!have.qr!==!!m.qr){have.qr=!!m.qr;touched.add(key(m.item))}
+      }
+      touched.forEach(k=>A.refresh(k,'pop'));
+    },
+    chip(id){const a=idx.get(key(id));if(!a||!a.length)return '';const one=a.length===1;
+      return `<button class="att" aria-label="${T('attOpen')}">${one&&a[0].qr?QRI:IMGI}${one?(a[0].qr?'QR':T('attPhoto')):T('attN',a.length)}</button>`},
+    refresh(item,cls){const li=document.querySelector(`.it[data-id="${item}"]`);if(!li)return;const b=li.querySelector('.att'),h=A.chip(item);
+      if(b)b.remove();if(h){li.querySelector('.body').insertAdjacentHTML('beforeend',h);if(cls)replay(li.querySelector('.att'),cls)}}
+  };
+  return A;
+})();
+async function attachFiles(item,files){
+  const imgs=[...files].filter(f=>f.type&&f.type.startsWith('image/'));if(!imgs.length)return;
+  try{for(const f of imgs)await ATT.add(item,f)}catch(e){showSnack(T('attFail'));return}
+  ATT.refresh(item,'pop');buzz(10);showSnack(imgs.length>1?T('attAddedN',imgs.length):T('attAdded'));
+}
+let attFor=null;
+function pickImg(item){attFor=item;$('attFile').click()}
+$('attFile').onchange=e=>{const f=e.target.files;if(attFor!=null&&f&&f.length)attachFiles(attFor,f);e.target.value='';attFor=null};
+
+/* перегляд на весь екран */
+let VW=null,vwCW=null;
+async function openViewer(item,i=0){
+  const q=items().find(x=>x.id==item);if(!q)return;
+  VW={item,i,q,urls:new Map()};$('vw').innerHTML=`<div class="head"><div class="hico">${IMGI}</div><div class="htitle">${esc(q.t||T('newQuest'))}</div></div><p class="vtip">${T('vLoad')}</p>`;$('vw').classList.add('open');await drawViewer();if(!VW)return;$('vw').setAttribute('aria-hidden','false');
+  try{if('CloseWatcher' in window){vwCW=new CloseWatcher();vwCW.onclose=()=>{vwCW=null;closeViewer()}}}catch(e){}
+}
+function closeViewer(){
+  if(!VW)return;$('vw').classList.remove('open');$('vw').setAttribute('aria-hidden','true');$('vw').style.background='';
+  const u=VW.urls;VW=null;setTimeout(()=>{u.forEach(x=>URL.revokeObjectURL(x));if(!VW)$('vw').innerHTML=''},250);
+  if(vwCW){const w=vwCW;vwCW=null;try{w.destroy()}catch(e){}}
+}
+async function vSrc(m){if(VW.urls.has(m.id))return VW.urls.get(m.id);let r=null;try{r=await ATT.get(m.id)}catch(e){}const u=r&&r.blob?URL.createObjectURL(r.blob):'';if(u)VW.urls.set(m.id,u);return u}
+async function drawViewer(anim){
+  const a=ATT.list(VW.item);if(!a.length){closeViewer();return}
+  VW.i=Math.max(0,Math.min(VW.i,a.length-1));const m=a[VW.i],n=a.length,src=await vSrc(m);if(!VW)return;
+  $('vw').innerHTML=`<div class="head"><div class="hico">${m.qr?QRI:IMGI}</div><div class="htitle">${esc(VW.q.t||T('newQuest'))}</div>${n>1?`<span class="vn">${VW.i+1}/${n}</span>`:''}<button class="vx" id="vx" aria-label="${T('vClose')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stage" id="stage">${src?`<div class="vcard${m.qr?' qr':''}${anim?' in':''}" id="vcard"><img src="${src}" alt=""></div>`:`<p class="vtip" id="vcard">${T('vOff')}</p>`}${n>1?`<button class="vnav l" data-vn="-1" aria-label="${T('vPrev')}"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="vnav r" data-vn="1" aria-label="${T('vNext')}"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`:''}</div>
+  ${m.qr?`<p class="vtip">${T('vQR')}</p>`:''}<p class="vhint">${T('vHint')}${n>1?T('vHintN'):''}</p>
+  <div class="vfoot"><div class="bar2"><button class="key" id="vclose"><kbd>Esc</kbd>${T('vClose')}</button><button class="key del" id="vdel"><kbd>Del</kbd>${T('vDel')}</button></div></div>`;
+}
+const vStep=d=>{const n=ATT.list(VW.item).length;if(n<2)return;VW.i=(VW.i+d+n)%n;drawViewer(true)};
+let vDeleting=false;
+async function vDelete(){
+  if(!VW||vDeleting)return;vDeleting=true;const item=VW.item,m=ATT.list(item)[VW.i];$('vcard')?.classList.add('del');buzz([10,30,20]);
+  const rec=await ATT.del(m.id).catch(()=>null);
+  const undo=()=>{if(rec)ATT.restore(rec).then(()=>ATT.refresh(item,'pop'))};
+  setTimeout(()=>{vDeleting=false;if(!VW)return;const left=ATT.list(item).length;
+    if(left){drawViewer(true);ATT.refresh(item,'bump');showSnack(T('attLeft',left),undo);return}
+    closeViewer();const b=document.querySelector(`.it[data-id="${item}"] .att`);
+    setTimeout(()=>{if(b){b.classList.add('bye');setTimeout(()=>ATT.refresh(item),320)}else ATT.refresh(item);showSnack(T('attDel'),undo)},180);
+  },360);
+}
+$('vw').addEventListener('click',e=>{
+  if(e.target.closest('#vx,#vclose'))closeViewer();
+  else if(e.target.closest('#vdel'))vDelete();
+  else{const b=e.target.closest('[data-vn]');if(b)vStep(+b.dataset.vn)}
+});
+// жести: вгору/вниз — закрити, вбік — гортати
+let VG=null;
+$('vw').addEventListener('pointerdown',e=>{const st=e.target.closest('#stage');if(!st||e.target.closest('.vnav')||vDeleting)return;VG={x:e.clientX,y:e.clientY,lock:null,c:$('vcard')};try{st.setPointerCapture(e.pointerId)}catch(x){}});
+$('vw').addEventListener('pointermove',e=>{if(!VG||!VG.c)return;const dx=e.clientX-VG.x,dy=e.clientY-VG.y,c=VG.c;
+  if(!VG.lock){if(Math.hypot(dx,dy)<10)return;VG.lock=Math.abs(dy)>Math.abs(dx)?'y':'x';c.classList.add('drag')}
+  if(VG.lock==='y'){const k=Math.min(Math.abs(dy),300);c.style.transform=`translateY(${dy}px) scale(${1-k/1200})`;c.style.opacity=1-k/450;$('vw').style.background=`rgba(0,0,0,${1-k/600})`}
+  else c.style.transform=`translateX(${ATT.list(VW.item).length>1?dx:dx*.2}px)`});
+const vgEnd=e=>{if(!VG)return;const g=VG;VG=null;if(!g.lock||!g.c)return;const c=g.c,dx=e.clientX-g.x,dy=e.clientY-g.y;c.classList.remove('drag');
+  if(g.lock==='y'&&Math.abs(dy)>90){c.classList.add('fly');c.style.transform=`translateY(${dy<0?'-':''}110%) scale(.9)`;c.style.opacity=0;setTimeout(closeViewer,200);return}
+  if(g.lock==='x'&&Math.abs(dx)>50&&ATT.list(VW.item).length>1){vStep(dx<0?1:-1);return}
+  c.classList.add('back');c.style.transform='';c.style.opacity='';$('vw').style.background='';setTimeout(()=>c.classList.remove('back'),260)};
+$('vw').addEventListener('pointerup',vgEnd);$('vw').addEventListener('pointercancel',vgEnd);
+// клавіатура в перегляді — перехоплюємо раніше за список
+document.addEventListener('keydown',e=>{if(!VW)return;const k=e.key;
+  if(k==='Escape'){closeViewer()}else if(k==='Delete'||k==='Backspace'){vDelete()}else if(k==='ArrowRight'||k==='ArrowLeft'){vStep(k==='ArrowRight'?1:-1)}else return;
+  e.preventDefault();e.stopImmediatePropagation()},true);
+
 /* ---- список квестів ---- */
 const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}">${CHEV}</span>`:'';
-const row=i=>`<li class="it${active===i.id?' on':''}" data-id="${i.id}">
+const row=i=>`<li class="it${active===i.id?' on':''}" data-id="${i.id}"><div class="under"><button class="addimg" tabindex="-1" aria-label="${T('attAdd')}">${IMGADD}${T('attPhoto')}</button></div><div class="slide">
   <button class="cb" title="Ctrl/⌘ + Enter" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-  <textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>
+  <div class="body"><textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>${ATT.chip(i.id)}</div>
   ${markHTML(i)}
-  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`;
+  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></li>`;
 // на якому візуальному рядку курсор (через невидиму копію поля з тим самим переносом)
 let mir=null;
 function caretLine(t){
@@ -1003,7 +1188,7 @@ function replay(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;e
   const f=e=>{if(e.target!==el)return;el.classList.remove(c);el.removeEventListener('animationend',f)};el.addEventListener('animationend',f)}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function collapse(li,done){const h=li.offsetHeight;li.animate([{height:h+'px',opacity:getComputedStyle(li).opacity},{height:'0px',opacity:0}],{duration:220,easing:'ease-in'}).onfinish=done}
-function showSnack(t,fn){$('snackT').textContent=t;undoFn=fn;$('snack').classList.add('show');clearTimeout(snT);snT=setTimeout(()=>{$('snack').classList.remove('show');undoFn=null},4000)}
+function showSnack(t,fn){$('snackT').textContent=t;undoFn=fn;$('undo').hidden=!fn;$('snack').classList.add('show');clearTimeout(snT);snT=setTimeout(()=>{$('snack').classList.remove('show');undoFn=null},4000)}
 $('undo').onclick=()=>{const f=undoFn;undoFn=null;$('snack').classList.remove('show');f&&f()};
 
 function fxRank1(li,cb){li.classList.add('sweep');sparks(...centre(cb),10,34,['#ffb02e','#ffd27a']);floatTxt(cb,'+10 XP');buzz(12);return 560}
@@ -1085,13 +1270,24 @@ function complete(it,li){
 
 /* ---- події списку ---- */
 [$('act'),$('done')].forEach(U=>{
-  U.addEventListener('focusin',e=>{const it=item(e.target);if(it)setActive(it.id)});
+  // фокус від кліку/тапу: браузер ставить курсор уже після focusin, тож вмикаємо активний стан
+  // (і ширші інструменти) на наступному кроці — інакше курсор ляже за новою, вужчою розкладкою
+  U.addEventListener('focusin',e=>{const it=item(e.target);if(!it)return;
+    if(Date.now()-ptrAt<1000){const t=e.target,id=it.id;setTimeout(()=>{if(document.activeElement===t)setActive(id)},0)}else setActive(it.id)});
   U.addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
   U.addEventListener('pointerdown',pressStart);
   U.addEventListener('contextmenu',e=>{if(P||D)e.preventDefault()});
   U.addEventListener('input',e=>{if(!e.target.classList.contains('tx'))return;const it=item(e.target);it.t=e.target.value;curL().sample=false;fit(e.target);save()});
+  U.addEventListener('paste',e=>{const it=item(e.target);if(!it)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();attachFiles(it.id,f)}});
+  U.addEventListener('dragover',e=>{const li=e.target.closest('.it');if(!li||!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();document.querySelectorAll('.it.dropping').forEach(x=>x!==li&&x.classList.remove('dropping'));li.classList.add('dropping')});
+  U.addEventListener('dragleave',e=>{const li=e.target.closest('.it');if(li&&!li.contains(e.relatedTarget))li.classList.remove('dropping')});
+  U.addEventListener('drop',e=>{const li=e.target.closest('.it');if(!li)return;e.preventDefault();li.classList.remove('dropping');const it=item(li);if(it&&e.dataTransfer.files.length)attachFiles(it.id,e.dataTransfer.files)});
   U.addEventListener('click',e=>{
     if(dragJust){dragJust=false;e.preventDefault();return}
+    if(Date.now()-swJust<350){e.preventDefault();return}
+    if(SWo&&!e.target.closest('.under')){swClose();e.preventDefault();return}
+    {const ad=e.target.closest('.addimg');if(ad){const it=item(ad);swClose();if(it)pickImg(it.id);return}}
+    {const at=e.target.closest('.att');if(at){const it=item(at);if(it)openViewer(it.id);return}}
     const it=item(e.target);if(!it)return;const li=e.target.closest('.it');
     if(e.target.closest('.cb')){
       if(!it.done)complete(it,li);
@@ -1154,6 +1350,33 @@ function complete(it,li){
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.it')&&!e.target.closest('.dock'))setActive(null)});
 
+/* ---- свайп квесту вліво (палець): під ним «Фото»; довгий свайп одразу відкриває галерею ---- */
+let SW=null,SWo=null,swJust=0;const SWR=88;
+function swClose(){if(!SWo)return;const li=SWo;SWo=null;li.querySelector('.slide').style.transform='';li.classList.remove('full');setTimeout(()=>{if(SWo!==li)li.classList.remove('sw')},260)}
+[$('act'),$('done')].forEach(U=>U.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||view!=='list')return;const li=e.target.closest('.it');if(!li||e.target.closest('.under,.cb'))return;
+  if(e.target.classList.contains('tx')&&document.activeElement===e.target)return; // у полі, яке редагуєш, — виділення тексту
+  if(SWo&&SWo!==li)swClose();
+  SW={li,x:e.clientX,y:e.clientY,base:SWo===li?-SWR:0,lock:null,w:li.offsetWidth};
+}));
+addEventListener('pointermove',e=>{
+  if(!SW||D)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
+  if(SW.lock==null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;SW.lock=dx<0||SW.base?(Math.abs(dx)>Math.abs(dy)*1.2?'x':'y'):'y';if(SW.lock==='x'){pressCancel();SW.li.classList.add('sw','swd')}else{SW=null;return}}
+  const t=Math.min(0,SW.base+dx);SW.li.querySelector('.slide').style.transform=`translateX(${t}px)`;
+  const full=-t>SW.w*.55;if(full!==SW.li.classList.contains('full')){SW.li.classList.toggle('full',full);if(full)buzz(10)}
+},{passive:true});
+const swEnd=e=>{
+  if(!SW)return;const g=SW;SW=null;if(g.lock!=='x')return;g.li.classList.remove('swd');swJust=Date.now();
+  const t=Math.min(0,g.base+(e.clientX-g.x)),sl=g.li.querySelector('.slide');
+  if(e.type==='pointerup'&&-t>g.w*.55){SWo=g.li;swClose();const it=item(g.li);if(it)pickImg(it.id);return}
+  if(-t>SWR/2&&e.type==='pointerup'){sl.style.transform=`translateX(${-SWR}px)`;SWo=g.li}else{SWo=g.li;swClose()}
+};
+addEventListener('pointerup',swEnd);addEventListener('pointercancel',swEnd);
+addEventListener('scroll',()=>{if(SWo&&!SW)swClose()},{passive:true});
+// файл, кинутий повз квест, не відкриває картинку замість апки
+addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{if(!e.target.closest||!e.target.closest('.it'))e.preventDefault()});
+
 /* ---- перетягування квестів довгим тапом ---- */
 let P=null,D=null,dragJust=false,dRaf=0;
 function applyOrder(ul){
@@ -1164,7 +1387,7 @@ function applyOrder(ul){
 }
 function pressStart(e){
   if(e.button>0||D||view!=='list')return;
-  const li=e.target.closest('.it');if(!li||e.target.closest('.cb,.tb'))return;
+  const li=e.target.closest('.it');if(!li||e.target.closest('.cb,.tb,.att,.under'))return;
   // у полі, яке зараз редагуєш, довгий тап пальцем лишається системним виділенням тексту
   if(e.pointerType==='touch'&&e.target.classList.contains('tx')&&document.activeElement===e.target)return;
   pressCancel();
@@ -1214,7 +1437,7 @@ $('add').onclick=()=>{const L=curL(),n={id:uid(),t:'',r:1,done:false};L.items.pu
 $('dtog').onclick=()=>{const L=curL();L.open=!L.open;save();render()};
 let kbd=false;
 addEventListener('pointerdown',()=>{kbd=false},true);
-const overlayOpen=()=>$('sheet').classList.contains('show')||$('choose').classList.contains('show')||$('boss').classList.contains('show')||!$('menuL').hidden||!$('cMenu').hidden;
+const overlayOpen=()=>$('vw').classList.contains('open')||$('sheet').classList.contains('show')||$('choose').classList.contains('show')||$('boss').classList.contains('show')||!$('menuL').hidden||!$('cMenu').hidden;
 function arrowNav(e){
   const a=document.activeElement,down=e.key==='ArrowDown';
   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;   // поля мають свою навігацію
@@ -1273,7 +1496,8 @@ window.QuestApp={
   apply(ns){if(!ns||!Array.isArray(ns.lists))return;ns.log=ns.log||[];ns.days=ns.days||[];S=ns;store();refresh()},
   busy(){const a=document.activeElement;return !!(a&&(a.classList&&a.classList.contains('tx')||a.id==='title'))||$('boss').classList.contains('show')||!$('cMenu').hidden||$('sheet').classList.contains('show')},
   status(x){SY=x;renderSync()},
-  choose
+  choose,
+  att:ATT
 };
 
 /* ---- мова: застосувати й перемкнути ---- */
@@ -1306,6 +1530,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventLi
 /* ---- позиція прокрутки: зберігається для кожного екрана й переживає перезапуск застосунку ---- */
 // (відкриття екрана «вперед» — з початку; «назад», перезапуск чи повернення з іншої апки — туди, де був)
 {const h0=firstView();initHistory(h0);route(h0,'fromL')}
+ATT.load().then(()=>{if(view==='list')render()});setTimeout(()=>ATT.sweep().catch(()=>{}),15000);
 setTimeout(showHint,900);
 }
 </script>

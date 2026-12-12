@@ -74,6 +74,7 @@ async function start() {
   if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('quests-dev', dev); }
 
   let uid = null, ref = null, unsub = null, ready = false, timer = null, busySync = false, again = false, pending = null;
+  let attUnsub = null, synced1 = false;
   const baseKey = () => 'quests-base:' + uid;
   const getBase = () => { try { return localStorage.getItem(baseKey()); } catch (e) { return null; } };
   const setBase = s => { try { localStorage.setItem(baseKey(), s); } catch (e) {} };
@@ -110,6 +111,7 @@ async function start() {
       });
       setBase(canon(M));
       if (canon(M) !== canon(L)) applyLocal(L, M);
+      if (!synced1) { synced1 = true; attFlush(); }
       set({ st: dirty() ? 'saving' : 'synced', at: Date.now() });
     } catch (e) {
       set({ st: navigator.onLine ? 'error' : 'offline', err: e.code || String(e) });
@@ -118,6 +120,28 @@ async function start() {
     if (again || dirty()) schedule(again ? 50 : 3000);
   }
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(sync, ms); }
+
+  /* ---------- картинки до квестів ----------
+     users/{uid}/attm/{id} — короткий опис (квест, QR, час), його слухаємо наживо;
+     users/{uid}/attd/{id} — сама картинка (до ~850 КБ), її качаємо лише коли треба відкрити */
+  const AT = () => App.att;
+  const md = id => F.doc(db, 'users', uid, 'attm', id), dd = id => F.doc(db, 'users', uid, 'attd', id);
+  async function attFlush() {
+    if (!uid || !navigator.onLine || !AT()) return;
+    const p = await AT().pending();
+    for (const id of p.del) await AT().remoteDel(id);
+    for (const r of p.put) await AT().upload(r);
+  }
+  function attListen() {
+    if (attUnsub) attUnsub();
+    let first = true;
+    attUnsub = F.onSnapshot(F.collection(db, 'users', uid, 'attm'), snap => {
+      if (!AT()) return;
+      if (first) { first = false; AT().remote(snap.docs.map(d => ({ id: d.id, ...d.data() })), true); return; }
+      const ch = snap.docChanges().filter(c => !(c.doc.metadata && c.doc.metadata.hasPendingWrites));
+      if (ch.length) AT().remote(ch.map(c => ({ id: c.doc.id, ...c.doc.data(), gone: c.type === 'removed' })), false);
+    }, () => {});
+  }
 
   window.QuestSync = {
     async login() {
@@ -129,13 +153,32 @@ async function start() {
       }
     },
     logout() { A.signOut(auth); },
-    push() { if (!ready) return; set({ st: navigator.onLine ? 'saving' : 'offline' }); schedule(700); }
+    push() { if (!ready) return; set({ st: navigator.onLine ? 'saving' : 'offline' }); schedule(700); },
+    attReady: () => !uid || synced1,
+    async attPut(r) {
+      if (!uid || !navigator.onLine) return false;
+      const b = F.Bytes.fromUint8Array(new Uint8Array(await r.blob.arrayBuffer()));
+      await F.setDoc(dd(r.id), { b, mime: r.blob.type || 'image/jpeg' });                         // спершу саму картинку,
+      await F.setDoc(md(r.id), { item: String(r.item), qr: !!r.qr, at: r.at, size: r.blob.size }); // потім опис — інші пристрої побачать уже готову
+      return true;
+    },
+    async attDel(id) {
+      if (!uid || !navigator.onLine) return false;
+      await F.deleteDoc(md(id)); await F.deleteDoc(dd(id)); return true;
+    },
+    async attGet(id) {
+      if (!uid) return null;
+      const [d, m] = await Promise.all([F.getDoc(dd(id)), F.getDoc(md(id))]);
+      if (!d.exists()) return null;
+      const x = d.data(), y = m.exists() ? m.data() : {};
+      return { blob: new Blob([x.b.toUint8Array()], { type: x.mime || 'image/jpeg' }), item: y.item, qr: y.qr, at: y.at };
+    }
   };
 
   const fresh = S => !S.log.length && !S.xp && S.lists.every(l => l.sample);
 
   A.onAuthStateChanged(auth, u => {
-    if (unsub) unsub(); unsub = null; ready = false; ref = null; uid = u ? u.uid : null;
+    if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;
     if (!u) { set({ user: null, st: 'local' }); return; }
     set({ user: { name: u.displayName || '', email: u.email || '' }, st: 'saving' });
     ref = F.doc(db, 'users', u.uid);
@@ -157,11 +200,11 @@ async function start() {
         else if (pick === 'local') setBase(canon(R));          // база = хмара, тож злиття залишить версію пристрою
         // 'merge': бази немає — об'єднуємо все
       }
-      ready = true; sync();
+      ready = true; sync(); attListen();
     }, e => set({ st: 'error', err: e.code }));
   });
 
-  addEventListener('online', () => { if (ready) schedule(0); });
+  addEventListener('online', () => { if (ready) { schedule(0); attFlush(); } });
   addEventListener('offline', () => { if (info.user) set({ st: 'offline' }); });
   setInterval(() => { if (ready && navigator.onLine && dirty()) sync(); }, 20000);
 }
