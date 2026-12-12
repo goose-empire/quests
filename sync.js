@@ -88,7 +88,10 @@ async function start() {
     const cur = App.get();
     const x = canon(cur) === canon(from) ? target : merge3(from, cur, target);
     x.uid = uid; App.apply(x);
-    if (canon(x) !== getBase()) schedule(300);
+    // база рухається лише разом із локальним станом: якщо апку закриють, поки зміни з хмари чекали,
+    // стара база + старий стан не сприймуть нові квести з хмари як «видалені тут»
+    setBase(canon(target));
+    if (canon(x) !== canon(target)) schedule(300);
   }
   setInterval(() => { if (pending && !App.busy()) { const p = pending; pending = null; applyLocal(p.from, p.target); } }, 700);
 
@@ -109,8 +112,8 @@ async function start() {
         if (!rs || canon(JSON.parse(rs)) !== canon(m)) tx.set(ref, { state: J({ ...m, uid }), mod: Date.now(), dev, at: F.serverTimestamp() });
         return m;
       });
-      setBase(canon(M));
-      if (canon(M) !== canon(L)) applyLocal(L, M);
+      if (canon(M) !== canon(L)) applyLocal(L, M);   // базу виставить applyLocal, коли стан справді застосовано
+      else setBase(canon(M));
       if (!synced1) { synced1 = true; attFlush(); }
       set({ st: dirty() ? 'saving' : 'synced', at: Date.now() });
     } catch (e) {
