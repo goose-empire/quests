@@ -9,7 +9,11 @@ import cfg from './firebase-config.js';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const App = window.QuestApp;
 const info = { enabled: false, user: null, st: 'local' };
-const set = o => { Object.assign(info, o); App.status({ ...info }); };
+// кілька вікон апки на одному пристрої: у хмару пише лише «ведучий» (Web Locks), решта бере його зміни зі сховища
+let leader = !(navigator.locks && navigator.locks.request);
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('quests-sync') : null;
+const set = o => { Object.assign(info, o); App.status({ ...info }); if (leader && bc) bc.postMessage({ st: info.st, at: info.at }); };
+if (bc) bc.onmessage = e => { if (!leader && info.user && e.data && e.data.st) { info.st = e.data.st; info.at = e.data.at; App.status({ ...info }); } };
 
 /* ---------- злиття трьох версій ---------- */
 const J = JSON.stringify;
@@ -180,11 +184,10 @@ async function start() {
 
   const fresh = S => !S.log.length && !S.xp && S.lists.every(l => l.sample);
 
-  A.onAuthStateChanged(auth, u => {
-    if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;
-    if (!u) { set({ user: null, st: 'local' }); return; }
-    set({ user: { name: u.displayName || '', email: u.email || '' }, st: 'saving' });
-    ref = F.doc(db, 'users', u.uid);
+  function beginState() {
+    if (!leader || !uid || unsub) return;
+    set({ st: 'saving' });
+    ref = F.doc(db, 'users', uid);
     let first = true;
     unsub = F.onSnapshot(ref, async snap => {
       if (!first) {                                           // зміни з іншого пристрою
@@ -199,12 +202,20 @@ async function start() {
       if (rs && !getBase()) {                                 // перший вхід цим акаунтом на цьому пристрої
         const R = JSON.parse(rs);
         const pick = fresh(S) ? 'cloud' : await App.choose(S, R);
-        if (pick === 'cloud') { setBase(canon(R)); R.uid = uid; App.apply(R); }
+        if (pick === 'cloud') { R.uid = uid; App.apply(R); setBase(canon(R)); }
         else if (pick === 'local') setBase(canon(R));          // база = хмара, тож злиття залишить версію пристрою
         // 'merge': бази немає — об'єднуємо все
       }
-      ready = true; sync(); attListen();
+      ready = true; sync();
     }, e => set({ st: 'error', err: e.code }));
+  }
+  if (!leader) navigator.locks.request('quests-sync-leader', () => new Promise(() => { leader = true; beginState(); }));
+
+  A.onAuthStateChanged(auth, u => {
+    if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;
+    if (!u) { set({ user: null, st: 'local' }); return; }
+    set({ user: { name: u.displayName || '', email: u.email || '' }, st: leader ? 'saving' : 'synced' });
+    beginState(); attListen(); if (!leader) attFlush();
   });
 
   addEventListener('online', () => { if (ready) { schedule(0); attFlush(); } });

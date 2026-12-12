@@ -667,7 +667,8 @@ if(!S||!Array.isArray(S.lists)){
   trSamples();
 }
 if(!Array.isArray(S.log)){S.log=[];S.lists.forEach(l=>l.items.forEach(i=>{if(i.done&&i.day)S.log.push({id:i.id,lid:l.id,d:i.day,r:i.r,c:l.cat})}))}
-const store=()=>{try{localStorage.setItem('quests-v2',JSON.stringify(S))}catch(e){}};
+let lastStored=null;
+const store=()=>{try{lastStored=JSON.stringify(S);localStorage.setItem('quests-v2',lastStored)}catch(e){}};
 const save=(touch=true)=>{S.mod=Date.now();if(touch&&view==='list'){const L=curL();if(L)L.upd=S.mod}store();window.QuestSync&&QuestSync.push()};
 let view='home', cur=null, active=null, undoFn=null, snT, lvT, bossT, pushed=false;
 const curL=()=>S.lists.find(l=>l.id===cur);
@@ -1492,6 +1493,18 @@ function choose(loc,rem){
     $('choose').onclick=e=>{const b=e.target.closest('.chb');if(!b)return;$('choose').classList.remove('show');buzz(10);res(b.dataset.c)};
   });
 }
+/* апка відкрита в кількох вікнах на одному пристрої (вкладка + встановлена апка): усі вони ділять одне сховище,
+   тож беремо зміни сусіда звідти. У хмару пише лише одне вікно-«ведучий» (див. sync.js) */
+let otherV=null,otherBase=null;
+function takeOther(){
+  if(otherV==null||QuestApp.busy())return;const v=otherV;otherV=null;let ns;try{ns=JSON.parse(v)}catch(e){return}
+  if(otherBase&&lastStored!==otherBase&&window.__merge3){try{ns=window.__merge3(JSON.parse(otherBase),S,ns)}catch(e){}} // поки друкував тут — злити
+  otherBase=null;ns.log=ns.log||[];ns.days=ns.days||[];S=ns;
+  if(JSON.stringify(S)!==v)store();else lastStored=v;
+  refresh(true);window.QuestSync&&QuestSync.push();
+}
+addEventListener('storage',e=>{if(e.key!=='quests-v2'||!e.newValue||e.newValue===lastStored)return;if(otherV==null)otherBase=lastStored;otherV=e.newValue;takeOther()});
+setInterval(takeOther,700);
 window.QuestApp={
   get:()=>S,store,
   apply(ns){if(!ns||!Array.isArray(ns.lists))return;ns.log=ns.log||[];ns.days=ns.days||[];S=ns;store();refresh(true)},
