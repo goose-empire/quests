@@ -1,5 +1,5 @@
 // Офлайн-кеш застосунку. Зміни VERSION при кожному оновленні файлів.
-const VERSION = 'quests-v45';
+const VERSION = 'quests-v46';
 const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js',
   './icons/icon-192-v2.png', './icons/icon-512-v2.png', './icons/maskable-512-v2.png'];
 
@@ -7,9 +7,13 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async ks => {
+    const old = ks.filter(k => k !== VERSION);
+    await Promise.all(old.map(k => caches.delete(k)));
+    await self.clients.claim();
+    // оновлення: перезавантажити всі відкриті вікна апки, щоб жодне не лишилось зі старим кодом синхронізації
+    if (old.length) (await self.clients.matchAll({ type: 'window' })).forEach(c => { try { c.navigate(c.url); } catch (x) {} });
+  }));
 });
 const put = (req, res) => { if (res && (res.ok || res.type === 'opaque')) { const c = res.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return res; };
 

@@ -190,6 +190,12 @@ html{scroll-padding-top:64px;overflow-x:clip}
 .seg2 button[aria-pressed=true]{background:var(--diag),var(--warm);color:#ffb02e;text-shadow:1px 1px 0 #0008}
 .sync{margin:0 6px;padding:14px;background:var(--scan),linear-gradient(90deg,#1a1205,#0b0803);border-left:3px solid var(--a)}
 .sync p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.bak{list-style:none;margin:0;padding:0}
+.bak li{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}
+.bak li:first-child{border-top:0}
+.bak .bt{flex:1;min-width:0;font-size:13px;line-height:1.35}.bak .bt b{display:block;color:var(--ink);font-size:14px}.bak .bt small{color:var(--dim)}
+.bak button{flex:none;min-height:40px;padding:0 12px;font-weight:800;font-size:13px;text-transform:uppercase;border:2px solid var(--a);color:var(--a)}
+.bak button.sure{background:var(--a);color:#120c03}
 .acc{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .av{flex:none;width:44px;height:44px;border:2px solid var(--a);display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--a);box-shadow:var(--glow)}
 .acc b{display:block;overflow-wrap:anywhere}.acc small{display:block;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
@@ -464,6 +470,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div class="htitle" data-t="profileTitle">Профіль гравця</div></div>
   <div id="profBody"></div>
   <div id="syncBox"></div>
+  <div id="bakBox"></div>
   <div class="sec" data-t="langH">Мова · Language</div>
   <div class="seg2" id="langSw"><button data-lang="uk">Українська</button><button data-lang="en">English</button></div>
 </section>
@@ -580,7 +587,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',infList:'Безмежний список',infHelp:'Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.',infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:'Так',no:'Ні',openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:'Усе виконано',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',bakT:'Резервні копії',bakP:'Апка сама зберігає знімки твоїх списків на цьому пристрої. Якщо щось зникло — віднови потрібний знімок.',bakNone:'Знімків ще немає — перший з’явиться за кілька хвилин.',bakRestore:'Відновити',bakSure:'Точно?',bakDone:'Списки відновлено',bakInfo:(l,q)=>l+' '+pl(l,['список','списки','списків'])+' · '+q+' '+pl(q,['квест','квести','квестів']),infList:'Безмежний список',infHelp:'Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.',infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:'Так',no:'Ні',openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:'Усе виконано',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -607,7 +614,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',infList:'Endless list',infHelp:'For lists that never end, like shopping. No progress bar — just what’s left.',infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:'Yes',no:'No',openA:n=>n+(n===1?' open quest':' open quests'),allClear:'All done',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',bakT:'Backups',bakP:'The app keeps snapshots of your lists on this device. If something disappeared, restore a snapshot.',bakNone:'No snapshots yet — the first one appears in a few minutes.',bakRestore:'Restore',bakSure:'Sure?',bakDone:'Lists restored',bakInfo:(l,q)=>l+(l===1?' list':' lists')+' · '+q+(q===1?' quest':' quests'),infList:'Endless list',infHelp:'For lists that never end, like shopping. No progress bar — just what’s left.',infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:'Yes',no:'No',openA:n=>n+(n===1?' open quest':' open quests'),allClear:'All done',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -974,6 +981,7 @@ function bestStreak(){
   return best;
 }
 function renderProfile(){
+  renderBak();
   const d=new Date();d.setDate(d.getDate()-29);PD=[];
   for(let i=0;i<30;i++){PD.push({k:dkey(d),lab:T('dlab',d.getDate(),MON[d.getMonth()]),n:0,xp:0,r:[0,0,0,0]});d.setDate(d.getDate()+1)}
   const by=new Map(PD.map(x=>[x.k,x])),cats=new Map();
@@ -1541,9 +1549,35 @@ function takeOther(){
 }
 addEventListener('storage',e=>{if(e.key!=='quests-v2'||!e.newValue||e.newValue===lastStored)return;if(otherV==null)otherBase=lastStored;otherV=e.newValue;takeOther()});
 setInterval(takeOther,700);
+/* ---- резервні знімки на цьому пристрої (останні 15) ---- */
+const BAK='quests-bak';
+const baks=()=>{try{return JSON.parse(localStorage.getItem(BAK))||[]}catch(e){return []}};
+function snapshot(force){
+  try{const a=baks(),v=JSON.stringify(S),last=a[0];
+    if(last&&last.s===v)return;
+    if(!force&&last&&Date.now()-last.at<10*60e3)return;
+    a.unshift({at:Date.now(),s:v});while(a.length>15)a.pop();
+    for(;;){try{localStorage.setItem(BAK,JSON.stringify(a));break}catch(e){if(a.length<=2)break;a.pop()}}
+  }catch(e){}
+}
+setTimeout(()=>snapshot(true),3000);setInterval(()=>snapshot(false),10*60e3);
+function renderBak(){
+  const a=baks(),f=d=>{const x=new Date(d);return x.toLocaleDateString(LANG==='en'?'en-GB':'uk-UA',{day:'numeric',month:'short'})+' '+x.toLocaleTimeString(LANG==='en'?'en-GB':'uk-UA',{hour:'2-digit',minute:'2-digit'})};
+  $('bakBox').innerHTML='<div class="sec">'+T('bakT')+'</div><div class="sync"><p>'+T('bakP')+'</p>'+(a.length?'<ul class="bak">'+a.map((b,i)=>{let st;try{st=JSON.parse(b.s)}catch(e){return ''}
+    const L=st.lists.filter(l=>!l.archived),q=L.reduce((n,l)=>n+l.items.filter(x=>!x.done).length,0);
+    return `<li><span class="bt"><b>${f(b.at)}</b><small>${T('bakInfo',L.length,q)}</small></span><button data-bak="${i}">${T('bakRestore')}</button></li>`}).join('')+'</ul>':'<p>'+T('bakNone')+'</p>')+'</div>';
+}
+$('bakBox').addEventListener('click',e=>{const b=e.target.closest('[data-bak]');if(!b)return;
+  if(!b.classList.contains('sure')){document.querySelectorAll('#bakBox .sure').forEach(x=>{x.classList.remove('sure');x.textContent=T('bakRestore')});b.classList.add('sure');b.textContent=T('bakSure');return}
+  const it=baks()[+b.dataset.bak];if(!it)return;let ns;try{ns=JSON.parse(it.s)}catch(e){return}
+  snapshot(true);ns.log=ns.log||[];ns.days=ns.days||[];S=ns;save(false);refresh(true);renderBak();buzz([10,40,10]);showSnack(T('bakDone'));
+});
+/* це вікно могло проґавити зміни сусіднього вікна — перед синхронізацією беремо свіже зі сховища */
+function freshFromStore(){try{const v=localStorage.getItem('quests-v2');if(v&&lastStored&&v!==lastStored){if(otherV==null)otherBase=lastStored;otherV=v;takeOther()}}catch(e){}}
 window.QuestApp={
   get:()=>S,store,
-  apply(ns){if(!ns||!Array.isArray(ns.lists))return;ns.log=ns.log||[];ns.days=ns.days||[];S=ns;store();refresh(true)},
+  apply(ns){if(!ns||!Array.isArray(ns.lists))return;snapshot(false);ns.log=ns.log||[];ns.days=ns.days||[];S=ns;store();refresh(true)},
+  fresh:freshFromStore,
   busy(){const a=document.activeElement;return !!(a&&(a.classList&&a.classList.contains('tx')||a.id==='title'))||$('boss').classList.contains('show')||!$('cMenu').hidden||$('sheet').classList.contains('show')},
   status(x){SY=x;renderSync()},
   choose,
@@ -1565,7 +1599,7 @@ function setLang(l){
   setLangData();if(trSamples())save(false);applyLang();buzz(8);
   if(view==='list'){const L=curL();if(L){$('title').value=L.title;headL();render();fit($('title'))}}
   else if(view==='profile')renderProfile();else renderHome();
-  hud();ctx();renderSync();
+  hud();ctx();renderSync();renderBak();
 }
 $('langSw').onclick=e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang);replay(b,'pop')}};
 applyLang();

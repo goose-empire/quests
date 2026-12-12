@@ -106,6 +106,7 @@ async function start() {
     if (!navigator.onLine) { set({ st: dirty() ? 'offline' : 'synced' }); return; }
     if (!dirty() && !again) { set({ st: 'synced', at: Date.now() }); }
     busySync = true; again = false;
+    if (App.fresh) App.fresh();                         // раптом сусіднє вікно вже записало новіше
     const L = JSON.parse(J(App.get()));
     try {
       const M = await F.runTransaction(db, async tx => {
