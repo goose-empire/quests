@@ -191,6 +191,29 @@ html{scroll-padding-top:64px;overflow-x:clip}
 .seg2 button[aria-pressed=true]{background:var(--diag),var(--warm);color:#ffb02e;text-shadow:1px 1px 0 #0008}
 .sync{margin:0 6px;padding:14px;background:var(--scan),linear-gradient(90deg,#1a1205,#0b0803);border-left:3px solid var(--a)}
 .sync p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.stag{display:inline-block;margin-left:8px;padding:1px 6px 0;font-size:11px;font-weight:800;letter-spacing:.06em;line-height:1.5;color:#120c03;background:#cfcab8;transform:skewX(-10deg);vertical-align:1px}
+.welc{margin:0 6px 14px;padding:12px 12px 10px;background:var(--diag),linear-gradient(90deg,#2b1c06,#120c03);border:1px solid #6b4a14;font-size:13px;color:#e8e6dc;animation:sgin .35s ease both}
+.welc .wt{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;text-transform:uppercase;color:#f2efe6}
+.welc .wt .stag{margin:0}
+.welc p{margin:6px 0 0}
+.welc .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.welc button{min-height:44px;padding:0 14px;font-weight:800;font-size:13px;text-transform:uppercase;border:2px solid var(--a);color:var(--a)}
+.welc button.pri{background:var(--a);color:#120c03}
+@keyframes sgin{from{opacity:0;transform:translateY(-6px)}}
+.pvh .ltop{align-items:flex-start}.pvh .ltop .lt{flex:1;min-width:0}
+.bakrow{display:flex;align-items:center;gap:10px;width:calc(100% - 12px);margin:0 6px;min-height:52px;padding:0 10px 0 14px;text-align:left;font-size:14px;font-weight:700;color:#f2efe6;background:var(--scan),linear-gradient(90deg,#1a1205,#0b0803);border-left:3px solid var(--a)}
+.bakrow span{flex:1;min-width:0}.bakrow svg{flex:none;width:20px;height:20px;color:var(--a)}
+.bakp .cband{justify-content:space-between;padding-right:4px}
+.bakp .bx{flex:none;width:44px;height:40px;display:grid;place-items:center;color:#cfcab8}.bakp .bx svg{width:22px;height:22px}
+.bakp .chp{margin:12px 2px}
+.bakl{list-style:none;margin:0 0 12px;padding:0;max-height:min(46vh,380px);overflow:auto;border:1px solid #2a2a22}
+.bakl .bk{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 12px;text-align:left;border-top:1px solid #1d1d18}
+.bakl li:first-child .bk{border-top:0}
+.bakl .rd{flex:none;width:18px;height:18px;border:2px solid #8a7247}
+.bakl .bk[aria-pressed=true]{background:#2b1c06}.bakl .bk[aria-pressed=true] .rd{border-color:var(--a);background:var(--a);box-shadow:inset 0 0 0 3px #2b1c06,0 0 6px #ffb02e88}
+.bakl .bt{flex:1;line-height:1.35;font-size:13px}.bakl .bt b{display:block;color:#f2efe6;font-size:14px}.bakl .bt small{color:var(--dim)}
+#bakGo:disabled{opacity:.4}
+#bakGo.sure{background:#ff6b4a}
 .ver{margin:28px 0 8px;text-align:center;font-size:13px;color:#5d4c2c}
 .bak{list-style:none;margin:0;padding:0}
 .bak li{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}
@@ -289,7 +312,7 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .menu .sw{margin-left:auto;flex:none;width:40px;height:22px;border:2px solid #55553f;position:relative;background:#000}
 .menu .sw i{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#55553f;transition:transform .2s,background .2s}
 .menu [aria-checked=true] .sw{border-color:var(--a)}.menu [aria-checked=true] .sw i{transform:translateX(18px);background:var(--a);box-shadow:var(--glow)}
-.menu .mhelp{display:block;padding:0 12px 10px 44px;font-size:13px;color:var(--dim);max-width:280px}
+.menu .mhelp{display:block;padding:0 12px 10px 44px;font-size:13px;color:var(--dim);max-width:280px}.menu .mhelp[hidden]{display:none}
 .pinb{flex:none;width:48px;display:grid;place-items:center;color:#6d5a37}
 .pinb svg{width:22px;height:22px}
 .pinb:hover{color:var(--a)}
@@ -307,8 +330,8 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 <section class="view" id="home">
   <div class="head"><div class="hico"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div><div class="htitle" data-t="myLists">Мої списки</div><button class="hb" id="viewT" aria-label="Вигляд списків"></button></div>
   <div class="inst" id="instBar" hidden><span data-t="instTxt">Встанови Quests Wanted як застосунок — з іконкою і без браузера.</span><button id="instBtn" data-t="instBtn">Встановити</button></div>
+  <div class="welc" id="welc" hidden></div>
   <ul class="lists" id="lists"></ul>
-  <p class="note" id="homeNote" data-t="homeNote">Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.</p>
 </section>
 
 <style>
@@ -500,6 +523,14 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
     <button class="chb" data-c="local"><b data-t="keepLocal">Залишити з цього пристрою</b><span id="chLocal"></span><small data-t="keepLocalSub">Дані в хмарі буде замінено.</small></button>
   </div>
 </div>
+<div class="sheet" id="bakSheet" role="dialog" aria-modal="true" data-ta="bakT" aria-label="Резервні копії">
+  <div class="cpanel br bakp">
+    <div class="cband"><span data-t="bakT">Резервні копії</span><button class="bx" id="bakX" data-ta="close" aria-label="Закрити"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="chp" data-t="bakP"></p>
+    <ul class="bakl" id="bakList"></ul>
+    <div class="clabel"><span id="bakSel"></span><button id="bakGo" disabled></button></div>
+  </div>
+</div>
 <div class="cmback" id="cmBack" hidden></div>
 <div class="menu cmenu" id="cMenu" role="menu" hidden>
   <div class="cmt" id="cmT"></div>
@@ -591,7 +622,7 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',bakT:'Резервні копії',bakP:'Апка сама зберігає знімки твоїх списків на цьому пристрої. Якщо щось зникло — віднови потрібний знімок.',bakNone:'Знімків ще немає — перший з’явиться за кілька хвилин.',bakRestore:'Відновити',bakSure:'Точно?',bakDone:'Списки відновлено',bakInfo:(l,q)=>l+' '+pl(l,['список','списки','списків'])+' · '+q+' '+pl(q,['квест','квести','квестів']),infList:'Безмежний список',infHelp:'Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.',infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:'Так',no:'Ні',openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:'Усе виконано',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
+ uk:{docTitle:'Quests Wanted',hudAria:'Відкрити профіль',todayDone:'виконано сьогодні',bakLink:(n,t)=>n+' '+pl(n,['бекап','бекапи','бекапів'])+' · останній '+t,bakPick:'Обери бекап',bakSel:t=>'Обрано: '+t,smpT:'Це приклади',smpP:'Ми додали кілька списків, щоб показати, як усе працює. Повиконуй квести, позмінюй що хочеш — або почни з чистого аркуша.',smpClear:'Почати з нуля',smpKeep:'Гляну',smpGone:'Приклади прибрано',sampleTag:'ПРИКЛАД',close:'Закрити',bakT:'Резервні копії',bakP:'Апка сама робить бекапи твоїх списків на цьому пристрої. Якщо щось зникло — віднови потрібний бекап.',bakNone:'Бекапів ще немає — перший з’явиться за кілька хвилин.',bakRestore:'Відновити',bakSure:'Точно?',bakDone:'Списки відновлено',bakInfo:(l,q)=>l+' '+pl(l,['список','списки','списків'])+' · '+q+' '+pl(q,['квест','квести','квестів']),infList:'Безмежний список',infHelp:'Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.',infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:'Так',no:'Ні',openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:'Усе виконано',attPhoto:'Фото',attN:n=>'Фото · '+n,attOpen:'Переглянути вкладення',attAdd:'Додати фото',attAdded:'Картинку додано',attAddedN:n=>'+'+n+' картинки до квесту',attDel:'Картинку видалено',attLeft:n=>'Картинку видалено · лишилось '+n,attFail:'Не вдалося зберегти картинку',vClose:'Закрити',vDel:'Видалити',vPrev:'Попередня',vNext:'Наступна',vHint:'Свайп угору чи вниз — закрити',vHintN:', вбік — наступна',vQR:'Біле тло, щоб сканер зчитав код з першого разу',vLoad:'Завантажую з хмари…',vOff:'Картинка ще в хмарі — підключись до інтернету, щоб її відкрити',nitroTip0:'виконай квест — і запустиш серію днів',nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:'виконай квест сьогодні, щоб продовжити',nitro:'НІТРО!',nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:'НІТРО · СЕРІЯ',nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:'Тут твій <b>профіль</b>: прогрес, вхід через Google і мова',hintClose:'Закрити підказку',streakNow:'серія, днів поспіль',today:'Сьогодні',streak:'Серія',myLists:'Мої списки',
   instTxt:'Встанови Quests Wanted як застосунок — з іконкою і без браузера.',instBtn:'Встановити',
   homeNote:'Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.',
   catAria:'Категорія списку',titlePh:'Назва списку',moreAria:'Дії зі списком',archive:'Архівувати',unarchive:'Повернути з архіву',delList:'Видалити список',
@@ -618,7 +649,7 @@ const DICT={
   ranks:['Звичайний','Складний','Бос'],titles:['Початківець','Вуличний гонщик','Нічний їздець','Гроза трафіку','Неуловимий','Майстер дрифту','Король траси','Легенда міста','Most Wanted'],
   mon:['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],
   cats:['Головний квест','Шопінг','Подорож','Хатні справи','Робота','Спорт','Навчання','Здоров’я','Кіно й серіали','Ідеї']},
- en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',bakT:'Backups',bakP:'The app keeps snapshots of your lists on this device. If something disappeared, restore a snapshot.',bakNone:'No snapshots yet — the first one appears in a few minutes.',bakRestore:'Restore',bakSure:'Sure?',bakDone:'Lists restored',bakInfo:(l,q)=>l+(l===1?' list':' lists')+' · '+q+(q===1?' quest':' quests'),infList:'Endless list',infHelp:'For lists that never end, like shopping. No progress bar — just what’s left.',infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:'Yes',no:'No',openA:n=>n+(n===1?' open quest':' open quests'),allClear:'All done',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
+ en:{docTitle:'Quests Wanted',hudAria:'Open profile',todayDone:'done today',bakLink:(n,t)=>n+(n===1?' snapshot':' snapshots')+' · latest '+t,bakPick:'Pick a snapshot',bakSel:t=>'Selected: '+t,smpT:'These are examples',smpP:'We added a few lists to show how everything works. Complete some quests, change anything — or start from a clean slate.',smpClear:'Start fresh',smpKeep:'Look around',smpGone:'Examples removed',sampleTag:'EXAMPLE',close:'Close',bakT:'Backups',bakP:'The app keeps snapshots of your lists on this device. If something disappeared, restore a snapshot.',bakNone:'No snapshots yet — the first one appears in a few minutes.',bakRestore:'Restore',bakSure:'Sure?',bakDone:'Lists restored',bakInfo:(l,q)=>l+(l===1?' list':' lists')+' · '+q+(q===1?' quest':' quests'),infList:'Endless list',infHelp:'For lists that never end, like shopping. No progress bar — just what’s left.',infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:'Yes',no:'No',openA:n=>n+(n===1?' open quest':' open quests'),allClear:'All done',attPhoto:'Photo',attN:n=>'Photos · '+n,attOpen:'View attachment',attAdd:'Add photo',attAdded:'Image added',attAddedN:n=>'+'+n+' images added',attDel:'Image deleted',attLeft:n=>'Image deleted · '+n+' left',attFail:'Couldn’t save the image',vClose:'Close',vDel:'Delete',vPrev:'Previous',vNext:'Next',vHint:'Swipe up or down to close',vHintN:', sideways for next',vQR:'White background so scanners read it first time',vLoad:'Loading from the cloud…',vOff:'This image is still in the cloud — go online to open it',nitroTip0:'finish a quest to start a streak',nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:'finish a quest today to keep it going',nitro:'NITRO!',nitroRun:n=>T('days',n)+' in a row',nitroMile:'NITRO · STREAK',nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:'Your <b>profile</b> is here: progress, Google sign-in and language',hintClose:'Close hint',streakNow:'streak, days in a row',today:'Today',streak:'Streak',myLists:'My lists',
   instTxt:'Install Quests Wanted as an app — with its own icon and no browser bar.',instBtn:'Install',
   homeNote:'Lists marked [sample] are here to get you started — edit or delete them.',
   catAria:'List category',titlePh:'List name',moreAria:'List actions',archive:'Archive',unarchive:'Restore from archive',delList:'Delete list',
@@ -736,17 +767,24 @@ function askInf(l){if(l.inf||l.infAsk||l.archived||homeView==='grid')return fals
   return n>0&&((l.clr&&n>=2)||(d>=2*n&&l.items.length>=15))}
 function card(l,i){
   const a=l.items.filter(x=>!x.done),d=l.items.length-a.length,on=l.items.length?Math.round(d/l.items.length*10):0;
-  const t=esc(l.title||T('untitled')),meta=`${cat(l.cat).n}${l.sample?' · '+T('sample'):''}`,seg=l.inf||!l.items.length?'':`<span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span>`;
+  const t=esc(l.title||T('untitled')),meta=`${cat(l.cat).n}${l.sample?`<span class="stag">${T('sampleTag')}</span>`:''}`,seg=l.inf||!l.items.length?'':`<span class="lseg">${'<i class="on"></i>'.repeat(on)+'<i></i>'.repeat(10-on)}</span>`;
   const btn=l.archived?`<button class="pinb unarch" aria-label="${T('unarchive')}">${UNARCH}</button>`:`<button class="pinb" aria-pressed="${!!l.pinned}" aria-label="${l.pinned?T('unpin'):T('pinTop')}">${PIN}</button>`;
   const cls=`lc${l.pinned?' pinned':''}${l.archived?' arch':''}${homeView==='grid'?' pv':''}`;
   if(homeView==='grid'){
     const items=a.slice(0,5).map(x=>`<span class="pvi"><i></i><b>${esc(x.t||'…')}</b>${x.r>1?`<span class="mark chev r${x.r}">${CHEV}</span>`:''}</span>`).join('');
-    return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="lt">${t}</span></span>`+
+    return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="ltop"><span class="lt">${t}</span>${indHTML(l)}</span></span>`+
       (a.length?`<span class="pvl">${items}</span>${a.length>5?`<span class="pvm">${T('more',a.length-5)}</span>`:''}`:`<span class="pve">${l.items.length?T('allDone'):T('empty')}</span>`)+
       `<span class="lm">${meta}</span>${seg}</button>${btn}</li>`;
   }
   return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="ico">${ICO(cat(l.cat).s)}</span><span class="lx"><span class="ltop"><span class="ltt"><span class="lt">${t}</span><span class="lm">${meta}</span></span>${indHTML(l)}</span>${seg}</span></button>${btn}</li>${askInf(l)?`<li class="sug span" role="status" data-id="${l.id}">${T('infAsk',t)}<div class="row"><button class="yes" data-inf="1">${T('yes')}</button><button data-inf="0">${T('no')}</button></div></li>`:''}`;
 }
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* прибрати всі приклади, яких ще не чіпали; можна скасувати */
+$('welc').addEventListener('click',e=>{
+  if(e.target.closest('#smpKeep')){lsSet('quests-smp-ok','1');buzz(8);renderHome();return}
+  if(e.target.closest('#smpClear')){const rm=S.lists.filter(l=>l.sample);S.lists=S.lists.filter(l=>!l.sample);lsSet('quests-smp-ok','1');save();buzz([10,30,10]);renderHome();
+    showSnack(T('smpGone'),()=>{S.lists.push(...rm);save();renderHome()})}
+});
 $('viewT').onclick=()=>{homeView=homeView==='grid'?'list':'grid';try{localStorage.setItem('quests-homeview',homeView)}catch(e){}buzz(8);renderHome();replay($('viewT'),'pop')};
 function renderHome(){
   const live=S.lists.filter(l=>!l.archived),arch=S.lists.filter(l=>l.archived).sort((a,b)=>(b.archAt||0)-(a.archAt||0));
@@ -765,7 +803,9 @@ function renderHome(){
     (pin.length?'<li class="sec span">'+T('pinned')+'</li>'+group(pin):'')+
     (rest.length?(pin.length?'<li class="sec span">'+T('allLists')+'</li>':'')+group(rest):''))+
     (arch.length?`<li class="span"><button class="dtog atog" aria-expanded="${!!S.archOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg><span>${T('archN',arch.length)}</span></button></li>`+(S.archOpen?group(arch):''):'');
-  $('homeNote').hidden=!S.lists.some(l=>l.sample);
+  const smp=S.lists.some(l=>l.sample&&!l.archived)&&!lsGet('quests-smp-ok');
+  $('welc').hidden=!smp;
+  if(smp)$('welc').innerHTML=`<div class="wt"><span class="stag">${T('sampleTag')}</span>${T('smpT')}</div><p>${T('smpP')}</p><div class="row"><button class="pri" id="smpClear">${T('smpClear')}</button><button id="smpKeep">${T('smpKeep')}</button></div>`;
   hud();ctx();
 }
 function flip(fn){
@@ -957,7 +997,7 @@ function infUI(){const l=curL();if(!l)return;const h=$('hInd'),x=document.create
   $('infL').setAttribute('aria-checked',!!l.inf)}
 $('infL').onclick=()=>{const l=curL();l.inf=!l.inf;l.infAsk=true;save(false);buzz(8);render();replay($('infL'),'pop')};
 function closeMenu(){$('menuL').hidden=true;$('moreL').setAttribute('aria-expanded','false')}
-$('moreL').onclick=()=>{const m=$('menuL');m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
+$('moreL').onclick=()=>{const m=$('menuL');if(m.hidden){const h=m.querySelector('.mhelp'),seen=lsGet('quests-hint-inf');if(h)h.hidden=!!seen;if(!seen)lsSet('quests-hint-inf','1')}m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menuL,#moreL'))closeMenu()});
 function unarchive(){const l=curL();l.archived=false;save(false);headL();buzz(10);sparks(...centre($('catBtn')),14,40,['#ffb02e','#ffd27a']);replay($('catBtn'),'flipc')}
 $('unarchL').onclick=unarchive;
@@ -1486,7 +1526,7 @@ $('add').onclick=()=>{const L=curL(),n={id:uid(),t:'',r:1,done:false};L.items.pu
 $('dtog').onclick=()=>{const L=curL();L.open=!L.open;save();render()};
 let kbd=false;
 addEventListener('pointerdown',()=>{kbd=false},true);
-const overlayOpen=()=>$('vw').classList.contains('open')||$('sheet').classList.contains('show')||$('choose').classList.contains('show')||$('boss').classList.contains('show')||!$('menuL').hidden||!$('cMenu').hidden;
+const overlayOpen=()=>$('vw').classList.contains('open')||$('bakSheet').classList.contains('show')||$('sheet').classList.contains('show')||$('choose').classList.contains('show')||$('boss').classList.contains('show')||!$('menuL').hidden||!$('cMenu').hidden;
 function arrowNav(e){
   const a=document.activeElement,down=e.key==='ArrowDown';
   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;   // поля мають свою навігацію
@@ -1508,7 +1548,8 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'&&$('sheet').classList.contains('show')){e.preventDefault();step(-1)}
   else if(e.key==='ArrowRight'&&$('sheet').classList.contains('show')){e.preventDefault();step(1)}
   else if(e.key==='Escape'){
-    if($('sheet').classList.contains('show'))closePicker();
+    if($('bakSheet').classList.contains('show'))closeBak();
+    else if($('sheet').classList.contains('show'))closePicker();
     else if($('boss').classList.contains('show'))hideBoss();
     else if(!$('menuL').hidden)closeMenu();
     else if(!$('cMenu').hidden)closeCM();
@@ -1567,16 +1608,33 @@ function snapshot(force){
   }catch(e){}
 }
 setTimeout(()=>snapshot(true),3000);setInterval(()=>snapshot(false),10*60e3);
+const bakF=d=>{const x=new Date(d);return x.toLocaleDateString(LANG==='en'?'en-GB':'uk-UA',{day:'numeric',month:'short'})+' '+x.toLocaleTimeString(LANG==='en'?'en-GB':'uk-UA',{hour:'2-digit',minute:'2-digit'})};
+/* у профілі — лише рядок-посилання; сам вибір знімка — в окремому вікні */
 function renderBak(){
-  const a=baks(),f=d=>{const x=new Date(d);return x.toLocaleDateString(LANG==='en'?'en-GB':'uk-UA',{day:'numeric',month:'short'})+' '+x.toLocaleTimeString(LANG==='en'?'en-GB':'uk-UA',{hour:'2-digit',minute:'2-digit'})};
-  $('bakBox').innerHTML='<div class="sec">'+T('bakT')+'</div><div class="sync"><p>'+T('bakP')+'</p>'+(a.length?'<ul class="bak">'+a.map((b,i)=>{let st;try{st=JSON.parse(b.s)}catch(e){return ''}
-    const L=st.lists.filter(l=>!l.archived),q=L.reduce((n,l)=>n+l.items.filter(x=>!x.done).length,0);
-    return `<li><span class="bt"><b>${f(b.at)}</b><small>${T('bakInfo',L.length,q)}</small></span><button data-bak="${i}">${T('bakRestore')}</button></li>`}).join('')+'</ul>':'<p>'+T('bakNone')+'</p>')+'</div>';
+  const a=baks();
+  $('bakBox').innerHTML='<div class="sec">'+T('bakT')+'</div>'+(a.length?`<button class="bakrow" id="bakOpen"><span>${T('bakLink',a.length,bakF(a[0].at))}</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="sync"><p style="margin:0">${T('bakNone')}</p></div>`);
 }
-$('bakBox').addEventListener('click',e=>{const b=e.target.closest('[data-bak]');if(!b)return;
-  if(!b.classList.contains('sure')){document.querySelectorAll('#bakBox .sure').forEach(x=>{x.classList.remove('sure');x.textContent=T('bakRestore')});b.classList.add('sure');b.textContent=T('bakSure');return}
-  const it=baks()[+b.dataset.bak];if(!it)return;let ns;try{ns=JSON.parse(it.s)}catch(e){return}
-  snapshot(true);ns.log=ns.log||[];ns.days=ns.days||[];S=ns;save(false);refresh(true);renderBak();buzz([10,40,10]);showSnack(T('bakDone'));
+let bakI=-1,bakSure=false,bakCW=null;
+function bakList(){
+  const a=baks();
+  $('bakList').innerHTML=a.map((b,i)=>{let st;try{st=JSON.parse(b.s)}catch(e){return ''}
+    const L=st.lists.filter(l=>!l.archived),q=L.reduce((n,l)=>n+l.items.filter(x=>!x.done).length,0);
+    return `<li><button class="bk" data-i="${i}" aria-pressed="${i===bakI}"><span class="rd" aria-hidden="true"></span><span class="bt"><b>${bakF(b.at)}</b><small>${T('bakInfo',L.length,q)}</small></span></button></li>`}).join('');
+  $('bakSel').textContent=bakI<0?T('bakPick'):T('bakSel',bakF(a[bakI].at));
+  const g=$('bakGo');g.disabled=bakI<0;g.textContent=bakSure?T('bakSure'):T('bakRestore');g.classList.toggle('sure',bakSure);
+}
+function openBak(){bakI=-1;bakSure=false;bakList();$('bakSheet').classList.add('show');buzz(8);
+  try{if('CloseWatcher' in window){bakCW=new CloseWatcher();bakCW.onclose=()=>{bakCW=null;closeBak()}}}catch(e){}
+  setTimeout(()=>{const f=$('bakList').querySelector('.bk');f&&f.focus({preventScroll:true})},60)}
+function closeBak(){if(!$('bakSheet').classList.contains('show'))return;$('bakSheet').classList.remove('show');if(bakCW){const c=bakCW;bakCW=null;try{c.destroy()}catch(e){}}const o=$('bakOpen');o&&o.focus({preventScroll:true})}
+$('bakBox').addEventListener('click',e=>{if(e.target.closest('#bakOpen'))openBak()});
+$('bakX').onclick=closeBak;
+$('bakSheet').addEventListener('click',e=>{
+  if(e.target===$('bakSheet')){closeBak();return}
+  const b=e.target.closest('.bk');if(b){bakI=+b.dataset.i;bakSure=false;bakList();buzz(6);$('bakList').querySelector(`[data-i="${bakI}"]`).focus({preventScroll:true});return}
+  if(e.target.closest('#bakGo')){if(bakI<0)return;if(!bakSure){bakSure=true;bakList();return}
+    const it=baks()[bakI];if(!it)return;let ns;try{ns=JSON.parse(it.s)}catch(e){return}
+    snapshot(true);ns.log=ns.log||[];ns.days=ns.days||[];S=ns;save(false);closeBak();refresh(true);renderBak();buzz([10,40,10]);showSnack(T('bakDone'))}
 });
 /* це вікно могло проґавити зміни сусіднього вікна — перед синхронізацією беремо свіже зі сховища */
 function freshFromStore(){try{const v=localStorage.getItem('quests-v2');if(v&&lastStored&&v!==lastStored){if(otherV==null)otherBase=lastStored;otherV=v;takeOther()}}catch(e){}}
