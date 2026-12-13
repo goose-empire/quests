@@ -26,8 +26,9 @@
 <meta name="theme-color" content="#000000">
 <meta name="application-name" content="Quests Wanted">
 <meta name="apple-mobile-web-app-title" content="Quests Wanted">
-<link rel="icon" href="icons/icon-192-v2.png">
-<link rel="apple-touch-icon" href="icons/icon-192-v2.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v3.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v3.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..800&display=swap" rel="stylesheet">
 <style>
@@ -190,6 +191,7 @@ html{scroll-padding-top:64px;overflow-x:clip}
 .seg2 button[aria-pressed=true]{background:var(--diag),var(--warm);color:#ffb02e;text-shadow:1px 1px 0 #0008}
 .sync{margin:0 6px;padding:14px;background:var(--scan),linear-gradient(90deg,#1a1205,#0b0803);border-left:3px solid var(--a)}
 .sync p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.ver{margin:28px 0 8px;text-align:center;font-size:13px;color:#5d4c2c}
 .bak{list-style:none;margin:0;padding:0}
 .bak li{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}
 .bak li:first-child{border-top:0}
@@ -474,6 +476,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div id="bakBox"></div>
   <div class="sec" data-t="langH">Мова · Language</div>
   <div class="seg2" id="langSw"><button data-lang="uk">Українська</button><button data-lang="en">English</button></div>
+  <p class="ver" id="appVer"></p>
 </section>
 </div>
 
@@ -982,6 +985,8 @@ function bestStreak(){
   return best;
 }
 function renderProfile(){
+  /* версія — з назви кешу service worker'а, тож вона завжди збігається з VERSION у sw.js */
+  try{caches.keys().then(ks=>{const k=ks.find(x=>/^quests-v\d+$/.test(x));$('appVer').textContent=k?k.replace('quests-',''):''}).catch(()=>{})}catch(e){}
   renderBak();
   const d=new Date();d.setDate(d.getDate()-29);PD=[];
   for(let i=0;i<30;i++){PD.push({k:dkey(d),lab:T('dlab',d.getDate(),MON[d.getMonth()]),n:0,xp:0,r:[0,0,0,0]});d.setDate(d.getDate()+1)}

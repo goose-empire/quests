@@ -1,10 +1,11 @@
 // Офлайн-кеш застосунку. Зміни VERSION при кожному оновленні файлів.
-const VERSION = 'quests-v47';
-const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js',
-  './icons/icon-192-v2.png', './icons/icon-512-v2.png', './icons/maskable-512-v2.png'];
+const VERSION = 'quests-v49';
+const CORE = ['./', './index.html', './manifest.webmanifest', './sync.js', './firebase-config.js'];
+// іконки — за можливості: якщо якоїсь бракує на сервері, оновлення все одно встановиться
+const EXTRA = ['./icons/icon-192-v3.png', './icons/icon-512-v3.png', './icons/maskable-512-v3.png', './icons/apple-touch-icon-v3.png', './icons/favicon-32-v3.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async ks => {
