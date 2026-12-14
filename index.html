@@ -347,11 +347,17 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .it.chk .cb svg,.done .cb svg{stroke-dashoffset:0}
 .done .cb span{background:#6b4a14;border-color:#6b4a14;box-shadow:none}
 .body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.body{position:relative}
+.it.lk:not(.ed) .tx{position:absolute;left:0;top:0;width:100%;opacity:0;pointer-events:none}
+.txv{width:100%;padding:10px 0;line-height:24px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.it.lk.ed .txv{display:none}
+.txv a{color:#ffd27a;text-decoration:underline;text-decoration-color:#ffb02e99;text-underline-offset:3px;text-decoration-thickness:1px}
+.done .txv,.it.held .txv{color:#7d6842;text-decoration:line-through}.done .txv a{color:#a58a58}
 .tx{flex:none;width:100%;border:0;background:none;resize:none;outline:none;padding:10px 0;line-height:24px;min-height:44px;overflow:hidden;display:block;caret-color:var(--a)}
 .tx::placeholder{color:#a58a5888}
 .done .tx{color:#7d6842;text-decoration:line-through}
 @media (hover:hover) and (pointer:fine){
-  .tx{font-size:13.5px;line-height:21px;padding:8px 0;min-height:37px}
+  .tx,.txv{font-size:13.5px;line-height:21px;padding:8px 0;min-height:37px}
   .it .cb,.it .tb{height:37px}
 }
 .mark{flex:none;align-self:center;display:flex;margin-right:8px}
@@ -629,7 +635,7 @@ const DICT={
   inArchive:'Список в архіві',restore:'Повернути',newQuest:'Новий квест',profileTitle:'Профіль гравця',newList:'Новий список',back:'Назад',
   cloudHas:'У хмарі вже є прогрес',chooseP:'Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?',
   merge:'Об’єднати (радимо)',mergeSub:'Списки з обох місць, досвід складеться.',takeCloud:'Взяти з хмари',takeCloudSub:'Дані з цього пристрою буде замінено.',
-  keepLocal:'Залишити з цього пристрою',keepLocalSub:'Дані в хмарі буде замінено.',pinTop:'Закріпити нагорі',unpin:'Відкріпити',pinList:'Закріпити список',unpinList:'Відкріпити список',
+  keepLocal:'Залишити з цього пристрою',keepLocalSub:'Дані в хмарі буде замінено.',pinTop:'Закріпити нагорі',unpin:'Відкріпити',pinList:'Закріпити',unpinList:'Відкріпити',
   undo:'Скасувати',category:'Категорія',prev:'Попередня',next:'Наступна',select:'Обрати',bossWin:'Бос переможений',tapCont:'торкнись, щоб продовжити',
   days:n=>n+' '+pl(n,['день','дні','днів']),listsN:n=>'Списків: '+n,levelXp:(l,x)=>`Рівень ${l} · ${x} XP`,done:'Виконано',pickQuest:'Обери квест',
   untitled:'Без назви',sample:'[приклад]',open:t=>'Відкрити '+t,more:n=>'+ ще '+n,allDone:'Усе виконано',empty:'Порожньо',showList:'Показати списком',showPv:'Показати прев’ю',
@@ -656,7 +662,7 @@ const DICT={
   inArchive:'This list is archived',restore:'Restore',newQuest:'New quest',profileTitle:'Player profile',newList:'New list',back:'Back',
   cloudHas:'Progress already in the cloud',chooseP:'This account already has saved lists. What should happen to the progress on this device?',
   merge:'Merge (recommended)',mergeSub:'Lists from both places; XP adds up.',takeCloud:'Use the cloud',takeCloudSub:'Data on this device will be replaced.',
-  keepLocal:'Keep this device',keepLocalSub:'Data in the cloud will be replaced.',pinTop:'Pin to top',unpin:'Unpin',pinList:'Pin list',unpinList:'Unpin list',
+  keepLocal:'Keep this device',keepLocalSub:'Data in the cloud will be replaced.',pinTop:'Pin to top',unpin:'Unpin',pinList:'Pin',unpinList:'Unpin',
   undo:'Undo',category:'Category',prev:'Previous',next:'Next',select:'Select',bossWin:'Boss defeated',tapCont:'tap to continue',
   days:n=>n+' '+pl(n,['day','days']),listsN:n=>'Lists: '+n,levelXp:(l,x)=>`Level ${l} · ${x} XP`,done:'Done',pickQuest:'Pick a quest',
   untitled:'Untitled',sample:'[sample]',open:t=>'Open '+t,more:n=>'+ '+n+' more',allDone:'All done',empty:'Empty',showList:'Show as list',showPv:'Show previews',
@@ -771,7 +777,7 @@ function card(l,i){
   const btn=l.archived?`<button class="pinb unarch" aria-label="${T('unarchive')}">${UNARCH}</button>`:`<button class="pinb" aria-pressed="${!!l.pinned}" aria-label="${l.pinned?T('unpin'):T('pinTop')}">${PIN}</button>`;
   const cls=`lc${l.pinned?' pinned':''}${l.archived?' arch':''}${homeView==='grid'?' pv':''}`;
   if(homeView==='grid'){
-    const items=a.slice(0,5).map(x=>`<span class="pvi"><i></i><b>${esc(x.t||'…')}</b>${x.r>1?`<span class="mark chev r${x.r}">${CHEV}</span>`:''}</span>`).join('');
+    const items=a.slice(0,5).map(x=>`<span class="pvi"><i></i><b>${esc(plainShort(x.t)||'…')}</b>${x.r>1?`<span class="mark chev r${x.r}">${CHEV}</span>`:''}</span>`).join('');
     return `<li class="${cls}" data-id="${l.id}" style="--i:${i}"><button class="lopen" aria-label="${T('open',t)}"><span class="pvh"><span class="ico sm">${ICO(cat(l.cat).s)}</span><span class="ltop"><span class="lt">${t}</span>${indHTML(l)}</span></span>`+
       (a.length?`<span class="pvl">${items}</span>${a.length>5?`<span class="pvm">${T('more',a.length-5)}</span>`:''}`:`<span class="pve">${l.items.length?T('allDone'):T('empty')}</span>`)+
       `<span class="lm">${meta}</span>${seg}</button>${btn}</li>`;
@@ -995,9 +1001,9 @@ $('catBtn').onclick=()=>openPicker(curL().cat);
 $('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save(false);headL();replay($('pinL'),'pop');buzz(10);if(l.pinned)sparks(...centre($('pinL')),10,30,['#ffd27a','#ffb02e'])};
 function infUI(){const l=curL();if(!l)return;const h=$('hInd'),x=document.createElement('div');x.innerHTML=indHTML(l);const n=x.firstChild;h.className=n.className;h.setAttribute('aria-label',n.getAttribute('aria-label'));h.innerHTML=n.innerHTML;
   $('infL').setAttribute('aria-checked',!!l.inf)}
-$('infL').onclick=()=>{const l=curL();l.inf=!l.inf;l.infAsk=true;save(false);buzz(8);render();replay($('infL'),'pop')};
+$('infL').onclick=()=>{lsSet('quests-hint-inf','1');const l=curL();l.inf=!l.inf;l.infAsk=true;save(false);buzz(8);render();replay($('infL'),'pop')};
 function closeMenu(){$('menuL').hidden=true;$('moreL').setAttribute('aria-expanded','false')}
-$('moreL').onclick=()=>{const m=$('menuL');if(m.hidden){const h=m.querySelector('.mhelp'),seen=lsGet('quests-hint-inf');if(h)h.hidden=!!seen;if(!seen)lsSet('quests-hint-inf','1')}m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
+$('moreL').onclick=()=>{const m=$('menuL');if(m.hidden){const h=m.querySelector('.mhelp');if(h)h.hidden=!!lsGet('quests-hint-inf')}m.hidden=!m.hidden;$('moreL').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('archL').focus()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menuL,#moreL'))closeMenu()});
 function unarchive(){const l=curL();l.archived=false;save(false);headL();buzz(10);sparks(...centre($('catBtn')),14,40,['#ffb02e','#ffd27a']);replay($('catBtn'),'flipc')}
 $('unarchL').onclick=unarchive;
@@ -1216,11 +1222,24 @@ document.addEventListener('keydown',e=>{if(!VW)return;const k=e.key;
 
 /* ---- список квестів ---- */
 const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}">${CHEV}</span>`:'';
-const row=i=>`<li class="it${active===i.id?' on':''}" data-id="${i.id}"><div class="under"><button class="addimg" tabindex="-1" aria-label="${T('attAdd')}">${IMGADD}${T('attPhoto')}</button></div><div class="slide">
+/* посилання в квестах: поки квест не редагуєш — коротко й клікабельно (rozetka.com.ua/…), у редагуванні — повністю */
+const URLRE=/\b(?:https?:\/\/|www\.)[^\s<>"'«»]+/gi;
+const hasUrl=t=>{URLRE.lastIndex=0;return URLRE.test(t||'')};
+function urlParts(t){const out=[];let last=0,m;URLRE.lastIndex=0;t=t||'';
+  while((m=URLRE.exec(t))){let u=m[0];const trail=u.match(/[).,!?;:…]+$/);if(trail&&!(trail[0].startsWith(')')&&u.includes('(')))u=u.slice(0,u.length-trail[0].length);
+    if(m.index>last)out.push({t:t.slice(last,m.index)});out.push({t:u,u:/^www\./i.test(u)?'https://'+u:u});last=m.index+u.length;URLRE.lastIndex=last}
+  if(last<t.length)out.push({t:t.slice(last)});return out}
+function shortUrl(u){try{const x=new URL(u),h=x.host.replace(/^www\./,''),rest=(x.pathname+x.search+x.hash).replace(/^\/$/,'');return h+(rest?(rest.length<=12?rest:'/…'):'')}catch(e){return u}}
+const linkHTML=t=>urlParts(t).map(p=>p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener noreferrer" title="${esc(p.t)}">${esc(shortUrl(p.u))}</a>`:esc(p.t)).join('');
+const plainShort=t=>urlParts(t).map(p=>p.u?shortUrl(p.u):p.t).join('');
+function syncLink(li){if(!li)return;const ta=li.querySelector('.tx');if(!ta)return;let v=li.querySelector('.txv');
+  if(hasUrl(ta.value)){if(!v){v=document.createElement('div');v.className='txv';ta.after(v)}v.innerHTML=linkHTML(ta.value);li.classList.add('lk')}
+  else{if(v)v.remove();li.classList.remove('lk')}}
+const row=i=>{const lk=hasUrl(i.t);return `<li class="it${active===i.id?' on':''}${lk?' lk':''}" data-id="${i.id}"><div class="under"><button class="addimg" tabindex="-1" aria-label="${T('attAdd')}">${IMGADD}${T('attPhoto')}</button></div><div class="slide">
   <button class="cb" title="Ctrl/⌘ + Enter" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-  <div class="body"><textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>${ATT.chip(i.id)}</div>
+  <div class="body"><textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>${lk?`<div class="txv">${linkHTML(i.t)}</div>`:''}${ATT.chip(i.id)}</div>
   ${markHTML(i)}
-  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></li>`;
+  <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></li>`};
 // на якому візуальному рядку курсор (через невидиму копію поля з тим самим переносом)
 let mir=null;
 function caretLine(t){
@@ -1361,6 +1380,8 @@ function complete(it,li){
 [$('act'),$('done')].forEach(U=>{
   // фокус від кліку/тапу: браузер ставить курсор уже після focusin, тож вмикаємо активний стан
   // (і ширші інструменти) на наступному кроці — інакше курсор ляже за новою, вужчою розкладкою
+  U.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('tx')){const li=e.target.closest('.it');if(li&&li.classList.contains('lk')){li.classList.add('ed');fit(e.target)}}});
+  U.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('tx')){const li=e.target.closest('.it');if(li){li.classList.remove('ed');syncLink(li)}}});
   U.addEventListener('focusin',e=>{const it=item(e.target);if(!it)return;
     if(Date.now()-ptrAt<1000){const t=e.target,id=it.id;setTimeout(()=>{if(document.activeElement===t)setActive(id)},0)}else setActive(it.id)});
   U.addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
@@ -1373,6 +1394,8 @@ function complete(it,li){
   U.addEventListener('drop',e=>{const li=e.target.closest('.it');if(!li)return;e.preventDefault();li.classList.remove('dropping');const it=item(li);if(it&&e.dataTransfer.files.length)attachFiles(it.id,e.dataTransfer.files)});
   U.addEventListener('click',e=>{
     if(dragJust){dragJust=false;e.preventDefault();return}
+    if(e.target.closest('.txv a')){if(Date.now()-swJust<350||SWo)e.preventDefault();return}  // посилання відкривається саме
+    {const tv=e.target.closest('.txv');if(tv){const ta=tv.parentNode.querySelector('.tx');if(ta){ta.focus();const n=ta.value.length;ta.setSelectionRange(n,n)}return}}
     if(Date.now()-swJust<350){e.preventDefault();return}
     if(SWo&&!e.target.closest('.under')){swClose();e.preventDefault();return}
     {const ad=e.target.closest('.addimg');if(ad){const it=item(ad);swClose();if(it)pickImg(it.id);return}}
