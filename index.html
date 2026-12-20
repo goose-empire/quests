@@ -349,6 +349,10 @@ button.hico::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16p
 .body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .body{position:relative}
 .it.lk:not(.ed) .tx{position:absolute;left:0;top:0;width:100%;opacity:0;pointer-events:none}
+:root:has(.sheet.show),:root:has(.joinov.show){overflow:hidden}
+.cobody,.bakl{overscroll-behavior:contain}
+.txv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.txv:empty::before{content:attr(data-ph);color:#5d4c2c}
 .txv{width:100%;padding:11px 0;font-size:14px;line-height:22px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
 .it.lk.ed .txv{display:none}
 .txv a{color:#ffd27a;text-decoration:underline;text-decoration-color:#ffb02e99;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -514,7 +518,10 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 @media (min-width:601px){.dock{padding-left:12px;padding-right:12px}}
 .bar2{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 12px;background:var(--diag),var(--warm)}
 .key{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;min-height:44px;padding-left:4px;white-space:nowrap}
-.key kbd{font:800 12px/1 var(--mono);font-stretch:75%;background:#000;color:var(--a);border:2px solid var(--a);padding:6px 7px}
+.key kbd{font:800 12px/1 var(--mono);font-stretch:75%;background:#000;color:var(--a);border:2px solid var(--a);padding:6px 7px;transition:background .12s,color .12s,box-shadow .12s}
+.key{cursor:pointer;transition:transform .08s,color .12s}
+@media (hover:hover){.key:hover{color:#ffd27a}.key:hover kbd{background:#2a1a05;box-shadow:0 0 0 1px var(--a),0 0 10px #ffb02e88}}
+.key:active,.key.press{transform:scale(.95)}.key:active kbd,.key.press kbd{background:var(--a);color:#120c03;box-shadow:0 0 12px #ffb02eaa}
 .ctx{margin-left:auto;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snack{position:fixed;left:50%;bottom:86px;transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;gap:16px;background:#120c03;border:1px solid var(--a);box-shadow:var(--glow);padding:4px 6px 4px 14px;font-size:14px;transition:.25s;white-space:nowrap}
 .snack.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
@@ -621,7 +628,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
 <div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
-<script>
+<script>window.APPV='v57';
 {
 const XP={1:10,2:25,3:50};
 /* ---- мови ---- */
@@ -1033,7 +1040,7 @@ function bestStreak(){
 }
 function renderProfile(){
   /* версія — з назви кешу service worker'а, тож вона завжди збігається з VERSION у sw.js */
-  try{caches.keys().then(ks=>{const k=ks.find(x=>/^quests-v\d+$/.test(x));$('appVer').textContent=k?k.replace('quests-',''):''}).catch(()=>{})}catch(e){}
+  try{caches.keys().then(ks=>{const k=ks.find(x=>/^quests-v\d+$/.test(x));const cv=window.APPV,sv=window.QuestSync&&QuestSync.v;$('appVer').textContent='Build: '+(cv||(k?k.replace('quests-',''):''))+(sv&&sv!==cv?' · sync '+sv:'')+(k&&cv&&k!=='quests-'+cv?' · sw '+k.replace('quests-',''):'')+(location.hostname.endsWith('github.io')?' · Beta':' · Stable')}).catch(()=>{})}catch(e){}
   renderBak();
   const d=new Date();d.setDate(d.getDate()-29);PD=[];
   for(let i=0;i<30;i++){PD.push({k:dkey(d),lab:T('dlab',d.getDate(),MON[d.getMonth()]),n:0,xp:0,r:[0,0,0,0]});d.setDate(d.getDate()+1)}
@@ -1225,6 +1232,7 @@ document.addEventListener('keydown',e=>{if(!VW)return;const k=e.key;
 const markHTML=i=>!i.done&&i.r>1?`<span class="mark chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}">${CHEV}</span>`:'';
 /* посилання в квестах: поки квест не редагуєш — коротко й клікабельно (rozetka.com.ua/…), у редагуванні — повністю */
 const URLRE=/\b(?:https?:\/\/|www\.)[^\s<>"'«»]+/gi;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
 const hasUrl=t=>{URLRE.lastIndex=0;return URLRE.test(t||'')};
 function urlParts(t){const out=[];let last=0,m;URLRE.lastIndex=0;t=t||'';
   while((m=URLRE.exec(t))){let u=m[0];const trail=u.match(/[).,!?;:…]+$/);if(trail&&!(trail[0].startsWith(')')&&u.includes('(')))u=u.slice(0,u.length-trail[0].length);
@@ -1233,12 +1241,17 @@ function urlParts(t){const out=[];let last=0,m;URLRE.lastIndex=0;t=t||'';
 function shortUrl(u){try{const x=new URL(u),h=x.host.replace(/^www\./,''),rest=(x.pathname+x.search+x.hash).replace(/^\/$/,'');return h+(rest?(rest.length<=12?rest:'/…'):'')}catch(e){return u}}
 const linkHTML=t=>urlParts(t).map(p=>p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener noreferrer" title="${esc(p.t)}">${esc(shortUrl(p.u))}</a>`:esc(p.t)).join('');
 const plainShort=t=>urlParts(t).map(p=>p.u?shortUrl(p.u):p.t).join('');
+// куди тапнули в тексті: якщо посилань нема, текст у .txv той самий, що в полі, — переносимо позицію курсора
+function tapOffset(tv,ta,e){const n=ta.value.length;if(hasUrl(ta.value))return n;
+  try{let node,off;if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(e.clientX,e.clientY);node=c&&c.offsetNode;off=c&&c.offset}
+    else if(document.caretRangeFromPoint){const c=document.caretRangeFromPoint(e.clientX,e.clientY);node=c&&c.startContainer;off=c&&c.startOffset}
+    if(!node||!tv.contains(node))return n;const rg=document.createRange();rg.setStart(tv,0);rg.setEnd(node,off);return Math.min(n,rg.toString().length)}catch(x){return n}}
 function syncLink(li){if(!li)return;const ta=li.querySelector('.tx');if(!ta)return;let v=li.querySelector('.txv');
-  if(hasUrl(ta.value)){if(!v){v=document.createElement('div');v.className='txv';ta.after(v)}v.innerHTML=linkHTML(ta.value);li.classList.add('lk')}
+  if(TOUCH||hasUrl(ta.value)){if(!v){v=document.createElement('div');v.className='txv';v.dataset.ph=T('newQuest');ta.after(v)}v.innerHTML=linkHTML(ta.value);li.classList.add('lk')}
   else{if(v)v.remove();li.classList.remove('lk')}}
-const row=i=>{const lk=hasUrl(i.t);return `<li class="it${active===i.id?' on':''}${lk?' lk':''}" data-id="${i.id}"><div class="under"><button class="addimg" tabindex="-1" aria-label="${T('attAdd')}">${IMGADD}${T('attPhoto')}</button></div><div class="slide">
+const row=i=>{const lk=TOUCH||hasUrl(i.t);return `<li class="it${active===i.id?' on':''}${lk?' lk':''}" data-id="${i.id}"><div class="under"><button class="addimg" tabindex="-1" aria-label="${T('attAdd')}">${IMGADD}${T('attPhoto')}</button></div><div class="slide">
   <button class="cb" title="Ctrl/⌘ + Enter" aria-label="${i.done?T('markUndone'):T('complete')}"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-  <div class="body"><textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>${lk?`<div class="txv">${linkHTML(i.t)}</div>`:''}${ATT.chip(i.id)}</div>
+  <div class="body"><textarea class="tx" rows="1" aria-label="${T('itemAria')}" placeholder="${T('newQuest')}">${esc(i.t)}</textarea>${lk?`<div class="txv" data-ph="${T('newQuest')}">${linkHTML(i.t)}</div>`:''}${ATT.chip(i.id)}</div>
   ${markHTML(i)}
   <div class="tools">${i.done?'':`<button class="tb rk chev r${i.r}" aria-label="${T('rank')}: ${RN[i.r]}, +${XP[i.r]} XP">${CHEV}</button>`}<button class="tb x" aria-label="${T('del')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></li>`};
 // на якому візуальному рядку курсор (через невидиму копію поля з тим самим переносом)
@@ -1396,7 +1409,7 @@ function complete(it,li){
   U.addEventListener('click',e=>{
     if(dragJust){dragJust=false;e.preventDefault();return}
     if(e.target.closest('.txv a')){if(Date.now()-swJust<350||SWo)e.preventDefault();return}  // посилання відкривається саме
-    {const tv=e.target.closest('.txv');if(tv){const ta=tv.parentNode.querySelector('.tx');if(ta){ta.focus();const n=ta.value.length;ta.setSelectionRange(n,n)}return}}
+    {const tv=e.target.closest('.txv');if(tv){const ta=tv.parentNode.querySelector('.tx');if(ta){const n=tapOffset(tv,ta,e);ta.focus();ta.setSelectionRange(n,n)}return}}
     if(Date.now()-swJust<350){e.preventDefault();return}
     if(SWo&&!e.target.closest('.under')){swClose();e.preventDefault();return}
     {const ad=e.target.closest('.addimg');if(ad){const it=item(ad);swClose();if(it)pickImg(it.id);return}}
@@ -1697,7 +1710,9 @@ let bip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('instBar').hidden=false});
 addEventListener('appinstalled',()=>{bip=null;$('instBar').hidden=true});
 $('instBtn').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('instBar').hidden=true};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+  // відкрита апка сама перевіряє оновлення, коли повертаєшся до неї (і раз на 30 хв)
+  const upd=()=>navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});setInterval(upd,30*60e3)}
 
 /* ---- позиція прокрутки: зберігається для кожного екрана й переживає перезапуск застосунку ---- */
 // (відкриття екрана «вперед» — з початку; «назад», перезапуск чи повернення з іншої апки — туди, де був)
