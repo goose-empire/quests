@@ -520,8 +520,8 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .key{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;min-height:44px;padding-left:4px;white-space:nowrap}
 .key kbd{font:800 12px/1 var(--mono);font-stretch:75%;background:#000;color:var(--a);border:2px solid var(--a);padding:6px 7px;transition:background .12s,color .12s,box-shadow .12s}
 .key{cursor:pointer;transition:transform .08s,color .12s}
-@media (hover:hover){.key:hover{color:#ffd27a}.key:hover kbd{background:#2a1a05;box-shadow:0 0 0 1px var(--a),0 0 10px #ffb02e88}}
-.key:active,.key.press{transform:scale(.95)}.key:active kbd,.key.press kbd{background:var(--a);color:#120c03;box-shadow:0 0 12px #ffb02eaa}
+@media (hover:hover) and (pointer:fine){.key:hover{color:#ffd27a}.key:hover kbd{background:#2a1a05;box-shadow:0 0 0 1px var(--a),0 0 10px #ffb02e88}.key:active{transform:scale(.95)}.key:active kbd{background:var(--a);color:#120c03;box-shadow:0 0 12px #ffb02eaa}}
+.key{-webkit-tap-highlight-color:transparent}.key.press{transform:scale(.95)}.key.press kbd{background:var(--a);color:#120c03;box-shadow:0 0 12px #ffb02eaa}
 .ctx{margin-left:auto;font-weight:700;color:#ffb02e;text-shadow:1px 1px 0 #0008;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snack{position:fixed;left:50%;bottom:86px;transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;gap:16px;background:#120c03;border:1px solid var(--a);box-shadow:var(--glow);padding:4px 6px 4px 14px;font-size:14px;transition:.25s;white-space:nowrap}
 .snack.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
@@ -628,7 +628,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
 <div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
-<script>window.APPV='v57';
+<script>window.APPV='v58';
 {
 const XP={1:10,2:25,3:50};
 /* ---- мови ---- */
@@ -1285,6 +1285,10 @@ function render(fresh){
   if(fresh){const li=document.querySelector(`.it[data-id="${fresh}"]`);if(li)li.classList.add('in')}
   ro.disconnect();document.querySelectorAll('.tx').forEach(t=>{fit(t);t._w=Math.round(t.clientWidth);ro.observe(t)});hud();ctx();
 }
+/* натиск кнопок футера на дотику: клас .press лише поки палець на кнопці */
+{let pk=null;const up=()=>{if(pk){const k=pk;pk=null;setTimeout(()=>k.classList.remove('press'),60)}};
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const k=e.target.closest('.key');if(k){pk=k;k.classList.add('press')}},true);
+ ['pointerup','pointercancel'].forEach(t=>addEventListener(t,up,true));addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.key');if(k)k.classList.remove('press')},true)}
 function focusItem(id,pos){const t=document.querySelector(`.it[data-id="${id}"] .tx`);if(!t)return;t.focus();const p=pos==null?t.value.length:pos;t.setSelectionRange(p,p)}
 let ptrAt=0;addEventListener('pointerdown',()=>ptrAt=Date.now(),true);addEventListener('keydown',()=>ptrAt=0,true);
 function setActive(id){

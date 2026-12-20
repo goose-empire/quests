@@ -152,7 +152,7 @@ async function start() {
   }
 
   window.QuestSync = {
-    v: 'v57',
+    v: 'v58',
     async login() {
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       try { await A.signInWithPopup(auth, p); }
