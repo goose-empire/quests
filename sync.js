@@ -8,7 +8,7 @@ import cfg from './firebase-config.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const App = window.QuestApp;
-const info = { enabled: false, user: null, st: 'local' };
+const info = { enabled: false, user: null, st: 'local', pending: true }; // pending: ще не знаємо, хто увійшов
 // кілька вікон апки на одному пристрої: у хмару пише лише «ведучий» (Web Locks), решта бере його зміни зі сховища
 let leader = !(navigator.locks && navigator.locks.request);
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('quests-sync') : null;
@@ -52,21 +52,24 @@ function mArr(b = [], l = [], r = [], key, mEl) {
 }
 const strip = x => ({ ...x, lists: 0, log: 0, days: 0, xp: 0, items: 0 });
 const mList = (b, l, r) => { const o = mObj(b && { ...b, items: 0 }, { ...l, items: 0 }, { ...r, items: 0 }); o.items = mArr(b && b.items, l.items, r.items, x => x.id, mObj); return o; };
+export const mergeList = mList;
 export function merge3(b, l, r) {
   b = b || EMPTY;
   const o = mObj(strip(b), strip(l), strip(r)); delete o.items;
   o.lists = mArr(b.lists, l.lists, r.lists, x => x.id, mList);
   o.log = mArr(b.log, l.log || [], r.log || [], x => x.id + '|' + x.d, null);
-  o.days = [...new Set([...(l.days || []), ...(r.days || [])])];
+  // дні серії: тристороннє злиття, щоб день, знятий разом з останньою галочкою, не повертався з хмари
+  { const bd = new Set(b.days || []), ld = new Set(l.days || []), rd = new Set(r.days || []);
+    o.days = [...new Set([...ld, ...rd])].filter(d => !bd.has(d) || (ld.has(d) && rd.has(d))); }
   o.xp = Math.max(0, (l.xp || 0) + (r.xp || 0) - (b.xp || 0));
   o.mod = Math.max(l.mod || 0, r.mod || 0);
   return o;
 }
-window.__merge3 = merge3; // для тестів
+window.__merge3 = merge3; window.__mergeList = mList; // для тестів
 
 /* ---------- запуск ---------- */
-if (cfg && cfg.apiKey) start().catch(e => set({ enabled: false, st: 'local', err: String(e && e.code || e) }));
-else App.status({ ...info });
+if (cfg && cfg.apiKey) start().catch(e => set({ enabled: false, pending: false, st: 'local', err: String(e && e.code || e) }));
+else { info.pending = false; App.status({ ...info }); }
 
 async function start() {
   const [{ initializeApp }, A, F] = await Promise.all([
@@ -151,8 +154,193 @@ async function start() {
     }, () => {});
   }
 
+  /* ---------- co-op списки ----------
+     coop/{lid}: owner, members {uid:{n,c,at,via}}, mids [uid], blocked {uid:{n,at}}, code, list (JSON), mod, by
+     inv/{code}: {lid, owner, on, t, cat, n, open, pv} — те, що бачить запрошений до вступу
+     coop/{lid}/pres/{uid}: {at, here} — хто зараз у списку
+     Кожен список зливається так само, як особистий стан: база (останнє узгоджене) + своє + хмара. */
+  const SH = ['id', 'title', 'cat', 'inf', 'clr', 'items'];          // спільне; решта (закріплення, архів…) — особисте
+  const pick = l => { const o = {}; SH.forEach(k => { if (l[k] !== undefined) o[k] = l[k]; }); return JSON.parse(J(o)); };
+  const CB = lid => 'quests-cb:' + uid + ':' + lid;
+  const cbGet = lid => { try { return localStorage.getItem(CB(lid)); } catch (e) { return null; } };
+  const cbSet = (lid, v) => { try { v == null ? localStorage.removeItem(CB(lid)) : localStorage.setItem(CB(lid), v); } catch (e) {} };
+  const cRef = lid => F.doc(db, 'coop', lid), iRef = c => F.doc(db, 'inv', c);
+  const rid = n => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = new Uint8Array(n); crypto.getRandomValues(u); return Array.from(u, x => a[x % 32]).join(''); };
+  let hereLid = null, hereT = null;
+  let coopUnsub = null, coopTimer = null, coopBusy = false, coopAgain = false, coop1 = false;
+  const coopStat = {}, coopWait = {}, presUnsub = {}, leaving = new Set(), metaCache = {};
+  function coopStop() {
+    if (coopUnsub) coopUnsub(); coopUnsub = null; coop1 = false;
+    for (const k in presUnsub) { presUnsub[k](); delete presUnsub[k]; }
+  }
+  function coopStart() {
+    if (!uid || coopUnsub || !App.coop) return;          // co-op слухають усі вкладки: вступ і живі зміни працюють у будь-якій; відправляє лише головна
+    const q = F.query(F.collection(db, 'coop'), F.where('mids', 'array-contains', uid));
+    // з метаданими: так дізнаємось, коли перший знімок прийшов уже з сервера, а не з кешу
+    coopUnsub = F.onSnapshot(q, { includeMetadataChanges: true }, snap => {
+      for (const c of snap.docChanges()) {
+        const lid = c.doc.id;
+        if (c.type === 'removed') { if (leader) coopGone(lid); continue; }
+        coopRemote(lid, c.doc.data(), c.doc.metadata && c.doc.metadata.hasPendingWrites);
+      }
+      if (!coop1 && leader && !(snap.metadata && snap.metadata.fromCache)) {       // списки, з яких тебе прибрали, поки апка була закрита
+        coop1 = true;
+        const ids = new Set(snap.docs.map(d => d.id));
+        App.coop.ids().forEach(lid => { if (!ids.has(lid) && !App.coop.fresh(lid)) coopGone(lid); });
+        coopSchedule(0);
+      }
+    }, e => { console.warn('co-op listen', e); set({ st: 'error', err: e.code }); });
+  }
+  function coopRemote(lid, d, mine) {
+    const meta = { owner: d.owner, members: d.members || {}, blocked: d.blocked || {}, code: d.code || '', me: uid };
+    metaCache[lid] = meta; App.coop.meta(lid, meta);
+    presListen(lid);
+    if (d.owner === uid && leader) invSync(lid, d);
+    if (mine || !d.list) return;
+    const R = JSON.parse(d.list), B = cbGet(lid);
+    if (B && canon(R) === B) return;                                   // нічого нового (це наш же запис)
+    delete coopWait[lid];
+    const L = App.coop.get(lid);
+    const x = !L ? R : B ? (canon(L) === B ? R : mList(JSON.parse(B), L, R)) : mList(null, L, R);
+    App.coop.apply(lid, x, { by: d.by, prev: L });
+    cbSet(lid, canon(R));
+    if (canon(x) !== canon(R)) coopSchedule(300);
+  }
+  setInterval(() => { if (App.busy && !App.busy()) for (const lid in coopWait) { const d = coopWait[lid]; delete coopWait[lid]; coopRemote(lid, d, false); } }, 700);
+  function unhere(lid) { if (hereLid === lid) { hereLid = null; clearInterval(hereT); } }
+  function coopGone(lid) {
+    unhere(lid);
+    if (leaving.has(lid)) { leaving.delete(lid); return; }
+    if (presUnsub[lid]) { presUnsub[lid](); delete presUnsub[lid]; }
+    // документа немає — co-op завершили; є, але читати не можна — тебе прибрали
+    F.getDoc(cRef(lid)).then(s => { if (!s.exists()) { App.coop.gone(lid, 'end'); cbSet(lid, null); } else App.coop.meta(lid, null); })
+      .catch(e => { if (e && e.code === 'permission-denied') { App.coop.gone(lid, 'rm'); cbSet(lid, null); } });
+  }
+  function coopSchedule(ms) { clearTimeout(coopTimer); coopTimer = setTimeout(coopPush, ms); }
+  async function coopPush() {
+    if (!uid || !leader || !App.coop) return;            // не чекаємо першого знімка з сервера — транзакція й так читає з сервера
+    if (coopBusy) { coopAgain = true; return; }
+    if (!navigator.onLine) return;
+    coopBusy = true; coopAgain = false;
+    for (const lid of App.coop.ids()) {
+      const L = App.coop.get(lid), B = cbGet(lid);
+      if (!L || canon(L) === B || coopWait[lid]) continue;
+      try {
+        const M = await F.runTransaction(db, async tx => {
+          const s = await tx.get(cRef(lid));
+          if (!s.exists()) return null;
+          const R = JSON.parse(s.data().list || 'null');
+          const m = !R ? L : B && canon(R) === B ? L : mList(B ? JSON.parse(B) : null, L, R);
+          if (!R || canon(R) !== canon(m)) tx.update(cRef(lid), { list: J(m), mod: Date.now(), by: uid });
+          return m;
+        });
+        if (M) { if (canon(M) !== canon(L)) App.coop.apply(lid, M, { by: null, prev: L }); cbSet(lid, canon(M)); }
+        coopStat[lid] = { at: Date.now() };
+      } catch (e) { coopStat[lid] = { at: Date.now(), err: (e && (e.code || e.message)) || 'error' }; console.warn('co-op push', lid, e); if (e && e.code !== 'permission-denied') coopAgain = true; }
+    }
+    coopBusy = false;
+    if (coopAgain) coopSchedule(2000);
+  }
+  setInterval(() => { if (uid && navigator.onLine) coopPush(); }, 20000);
+  /* запрошення: власник тримає inv/{code} свіжим, щоб запрошений бачив назву й перші квести */
+  const invLast = {};
+  function invSync(lid, d) {
+    if (!d.code || !d.list) return;
+    let L; try { L = JSON.parse(d.list); } catch (e) { return; }
+    const open = L.items.filter(i => !i.done);
+    const v = { lid, owner: uid, on: (d.members[uid] || {}).n || '', t: L.title || '', cat: L.cat || '', n: (d.mids || []).length, open: open.length, pv: open.slice(0, 3).map(i => String(i.t || '').slice(0, 60)) };
+    const k = d.code + J(v); if (invLast[lid] === k) return; invLast[lid] = k;
+    F.setDoc(iRef(d.code), v).catch(() => {});
+  }
+  /* присутність */
+  function presListen(lid) {
+    if (presUnsub[lid]) return;
+    presUnsub[lid] = F.onSnapshot(F.collection(db, 'coop', lid, 'pres'), s => {
+      const m = {}; s.docs.forEach(x => { const v = x.data(); if (v && v.here) m[x.id] = v.at || 0; });
+      App.coop.pres(lid, m);
+    }, () => {});
+  }
+  function here(lid) {
+    if (!uid) return;
+    const was = hereLid; hereLid = lid || null; clearInterval(hereT);
+    if (was && was !== hereLid) F.setDoc(F.doc(db, 'coop', was, 'pres', uid), { at: Date.now(), here: false }).catch(() => {});
+    if (!hereLid) return;
+    const beat = () => { if (hereLid && !document.hidden && navigator.onLine) F.setDoc(F.doc(db, 'coop', hereLid, 'pres', uid), { at: Date.now(), here: true }).catch(() => {}); };
+    beat(); hereT = setInterval(beat, 45000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!uid || !hereLid) return; const l = hereLid;
+    if (document.hidden) F.setDoc(F.doc(db, 'coop', l, 'pres', uid), { at: Date.now(), here: false }).catch(() => {}); else here(l); });
+  const myName = () => App.coop.name() || ((auth.currentUser && auth.currentUser.displayName) || '').trim().split(/\s+/)[0] || 'Player';
+  const freeColor = m => { const used = new Set(Object.values(m).map(x => x.c)); for (let i = 0; i < 10; i++) if (!used.has(i)) return i; return 0; };
+  const coopApi = {
+    uid: () => uid,
+    stat: lid => coopStat[lid] || null,
+    // перетворити особистий список на co-op (коли власник уперше ділиться)
+    async create(list, code) {
+      if (!uid) throw { code: 'auth' };
+      const lid = rid(20), L = pick(list), at = Date.now();
+      const d = { owner: uid, members: { [uid]: { n: myName(), c: 0, at } }, mids: [uid], blocked: {}, code, list: J(L), mod: at, by: uid };
+      await F.setDoc(cRef(lid), d);
+      cbSet(lid, canon(L));
+      await F.setDoc(iRef(code), { lid, owner: uid, on: d.members[uid].n, t: L.title || '', cat: L.cat || '', n: 1, open: L.items.filter(i => !i.done).length, pv: L.items.filter(i => !i.done).slice(0, 3).map(i => String(i.t || '').slice(0, 60)) });
+      return lid;
+    },
+    async preview(code) {
+      const s = await F.getDoc(iRef(code));
+      return s.exists() ? s.data() : null;
+    },
+    async join(code) {
+      const v = await coopApi.preview(code);
+      if (!v) throw { code: 'old' };
+      if (v.n >= 10) throw { code: 'full' };
+      const at = Date.now();
+      try {
+        await F.updateDoc(cRef(v.lid), { ['members.' + uid]: { n: myName(), c: -1, at, via: code }, mids: F.arrayUnion(uid) });
+      } catch (e) { throw { code: e && e.code === 'permission-denied' ? 'denied' : (e && e.code) || 'err' }; }
+      // тепер документ видно — беремо вільний колір
+      try { const s = await F.getDoc(cRef(v.lid)); const m = { ...s.data().members }; delete m[uid]; await F.updateDoc(cRef(v.lid), { ['members.' + uid + '.c']: freeColor(m) }); } catch (e) {}
+      return v.lid;
+    },
+    async leave(lid) {
+      leaving.add(lid); unhere(lid);
+      await F.setDoc(F.doc(db, 'coop', lid, 'pres', uid), { at: Date.now(), here: false }).catch(() => {});
+      await F.updateDoc(cRef(lid), { ['members.' + uid]: F.deleteField(), mids: F.arrayRemove(uid) });
+      cbSet(lid, null); if (presUnsub[lid]) { presUnsub[lid](); delete presUnsub[lid]; }
+    },
+    async remove(lid, who) {
+      const m = (metaCache[lid] || {}).members || {};
+      await F.updateDoc(cRef(lid), { ['members.' + who]: F.deleteField(), mids: F.arrayRemove(who), ['blocked.' + who]: { n: (m[who] || {}).n || '', at: Date.now() } });
+    },
+    async allow(lid, who) { await F.updateDoc(cRef(lid), { ['blocked.' + who]: F.deleteField() }); },
+    async relink(lid) {
+      const old = (metaCache[lid] || {}).code, code = rid(6);
+      await F.updateDoc(cRef(lid), { code });
+      const s = await F.getDoc(cRef(lid)); invLast[lid] = ''; invSync(lid, s.data());
+      if (old) await F.deleteDoc(iRef(old)).catch(() => {});
+      return code;
+    },
+    // завершити co-op: список лишається у власника як особистий
+    async end(lid) {
+      leaving.add(lid); unhere(lid);
+      const code = (metaCache[lid] || {}).code;
+      if (code) await F.deleteDoc(iRef(code)).catch(() => {});
+      await F.deleteDoc(F.doc(db, 'coop', lid, 'pres', uid)).catch(() => {});
+      await F.deleteDoc(cRef(lid));
+      cbSet(lid, null); if (presUnsub[lid]) { presUnsub[lid](); delete presUnsub[lid]; }
+    },
+    async rename(n) {
+      for (const lid of App.coop.ids()) {
+        const m = metaCache[lid]; if (!m || !m.members[uid] || m.members[uid].n === n) continue;
+        await F.updateDoc(cRef(lid), { ['members.' + uid + '.n']: n }).catch(() => {});
+      }
+    },
+    here,
+    push: () => coopSchedule(300)
+  };
+
   window.QuestSync = {
-    v: 'v58',
+    v: 'v82',
+    coop: coopApi,
     async login() {
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       try { await A.signInWithPopup(auth, p); }
@@ -162,7 +350,7 @@ async function start() {
       }
     },
     logout() { A.signOut(auth); },
-    push() { if (!ready) return; set({ st: navigator.onLine ? 'saving' : 'offline' }); schedule(700); },
+    push() { coopSchedule(600); if (!ready) return; set({ st: navigator.onLine ? 'saving' : 'offline' }); schedule(700); },
     attReady: () => !uid || synced1,
     async attPut(r) {
       if (!uid || !navigator.onLine) return false;
@@ -211,16 +399,17 @@ async function start() {
       ready = true; sync();
     }, e => set({ st: 'error', err: e.code }));
   }
-  if (!leader) navigator.locks.request('quests-sync-leader', () => new Promise(() => { leader = true; beginState(); }));
+  if (!leader) navigator.locks.request('quests-sync-leader', () => new Promise(() => { leader = true; beginState(); coopStart(); }));
 
   A.onAuthStateChanged(auth, u => {
-    if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;
-    if (!u) { set({ user: null, st: 'local' }); return; }
-    set({ user: { name: u.displayName || '', email: u.email || '' }, st: leader ? 'saving' : 'synced' });
+    if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; coopStop(); ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;
+    if (!u) { set({ user: null, st: 'local', pending: false }); return; }
+    set({ user: { name: u.displayName || '', email: u.email || '', id: u.uid }, st: leader ? 'saving' : 'synced', pending: false });
     beginState(); attListen(); if (!leader) attFlush();
+    coopStart();
   });
 
-  addEventListener('online', () => { if (ready) { schedule(0); attFlush(); } });
+  addEventListener('online', () => { if (ready) { schedule(0); attFlush(); } coopSchedule(0); });
   addEventListener('offline', () => { if (info.user) set({ st: 'offline' }); });
   setInterval(() => { if (ready && navigator.onLine && dirty()) sync(); }, 20000);
 }
