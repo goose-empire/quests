@@ -9,7 +9,8 @@ import cfg from './firebase-config.js';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const App = window.QuestApp;
 const info = { enabled: false, user: null, st: 'local', pending: true }; // pending: ще не знаємо, хто увійшов
-// кілька вікон апки на одному пристрої: у хмару пише лише «ведучий» (Web Locks), решта бере його зміни зі сховища
+// кілька вікон апки на одному пристрої: у хмару пише лише «ведучий» (Web Locks), решта бере його зміни зі сховища.
+// Ведучим стає вікно, яким користуються: фонове може спати або чекати на лендінгу й нічого не відправляти
 let leader = !(navigator.locks && navigator.locks.request);
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('quests-sync') : null;
 const set = o => { Object.assign(info, o); App.status({ ...info }); if (leader && bc) bc.postMessage({ st: info.st, at: info.at }); };
@@ -80,6 +81,7 @@ async function start() {
   let dev = localStorage.getItem('quests-dev');
   if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('quests-dev', dev); }
 
+  let leadTurn = 0;
   let uid = null, ref = null, unsub = null, ready = false, timer = null, busySync = false, again = false, pending = null;
   let attUnsub = null, synced1 = false;
   const baseKey = () => 'quests-base:' + uid;
@@ -110,6 +112,7 @@ async function start() {
     if (!dirty() && !again) { set({ st: 'synced', at: Date.now() }); }
     busySync = true; again = false;
     if (App.fresh) App.fresh();                         // раптом сусіднє вікно вже записало новіше
+    if (App.stale && App.stale()) { busySync = false; schedule(800); return; } // новіше є, але тут саме друкують — застаріле не пишемо
     const L = JSON.parse(J(App.get()));
     try {
       const M = await F.runTransaction(db, async tx => {
@@ -167,10 +170,10 @@ async function start() {
   const cRef = lid => F.doc(db, 'coop', lid), iRef = c => F.doc(db, 'inv', c);
   const rid = n => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = new Uint8Array(n); crypto.getRandomValues(u); return Array.from(u, x => a[x % 32]).join(''); };
   let hereLid = null, hereT = null;
-  let coopUnsub = null, coopTimer = null, coopBusy = false, coopAgain = false, coop1 = false;
+  let coopUnsub = null, coopTimer = null, coopBusy = false, coopAgain = false, coop1 = false, coopIds = null;
   const coopStat = {}, coopWait = {}, presUnsub = {}, leaving = new Set(), metaCache = {};
   function coopStop() {
-    if (coopUnsub) coopUnsub(); coopUnsub = null; coop1 = false;
+    if (coopUnsub) coopUnsub(); coopUnsub = null; coop1 = false; coopIds = null;
     for (const k in presUnsub) { presUnsub[k](); delete presUnsub[k]; }
   }
   function coopStart() {
@@ -183,13 +186,14 @@ async function start() {
         if (c.type === 'removed') { if (leader) coopGone(lid); continue; }
         coopRemote(lid, c.doc.data(), c.doc.metadata && c.doc.metadata.hasPendingWrites);
       }
-      if (!coop1 && leader && !(snap.metadata && snap.metadata.fromCache)) {       // списки, з яких тебе прибрали, поки апка була закрита
-        coop1 = true;
-        const ids = new Set(snap.docs.map(d => d.id));
-        App.coop.ids().forEach(lid => { if (!ids.has(lid) && !App.coop.fresh(lid)) coopGone(lid); });
-        coopSchedule(0);
-      }
+      if (!(snap.metadata && snap.metadata.fromCache)) { coopIds = new Set(snap.docs.map(d => d.id)); coopCheck(); }
     }, e => { console.warn('co-op listen', e); set({ st: 'error', err: e.code }); });
+  }
+  function coopCheck() {                                 // списки, з яких тебе прибрали, поки апка була закрита або це вікно не було ведучим
+    if (coop1 || !leader || !coopIds) return;
+    coop1 = true;
+    App.coop.ids().forEach(lid => { if (!coopIds.has(lid) && !App.coop.fresh(lid)) coopGone(lid); });
+    coopSchedule(0);
   }
   function coopRemote(lid, d, mine) {
     const meta = { owner: d.owner, members: d.members || {}, blocked: d.blocked || {}, code: d.code || '', me: uid };
@@ -197,6 +201,8 @@ async function start() {
     presListen(lid);
     if (d.owner === uid && leader) invSync(lid, d);
     if (mine || !d.list) return;
+    if (App.fresh) App.fresh();
+    if (App.stale && App.stale()) { coopWait[lid] = d; return; }       // сусіднє вікно записало новіше, а тут саме друкують — після цього
     const R = JSON.parse(d.list), B = cbGet(lid);
     if (B && canon(R) === B) return;                                   // нічого нового (це наш же запис)
     delete coopWait[lid];
@@ -221,6 +227,8 @@ async function start() {
     if (!uid || !leader || !App.coop) return;            // не чекаємо першого знімка з сервера — транзакція й так читає з сервера
     if (coopBusy) { coopAgain = true; return; }
     if (!navigator.onLine) return;
+    if (App.fresh) App.fresh();
+    if (App.stale && App.stale()) { coopSchedule(800); return; }
     coopBusy = true; coopAgain = false;
     for (const lid of App.coop.ids()) {
       const L = App.coop.get(lid), B = cbGet(lid);
@@ -339,7 +347,7 @@ async function start() {
   };
 
   window.QuestSync = {
-    v: 'v82',
+    v: 'v83',
     coop: coopApi,
     async login() {
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
@@ -379,6 +387,7 @@ async function start() {
     set({ st: 'saving' });
     ref = F.doc(db, 'users', uid);
     let first = true;
+    const turn = leadTurn;
     unsub = F.onSnapshot(ref, async snap => {
       if (!first) {                                           // зміни з іншого пристрою
         if (snap.metadata && snap.metadata.hasPendingWrites) return;
@@ -392,6 +401,7 @@ async function start() {
       if (rs && !getBase()) {                                 // перший вхід цим акаунтом на цьому пристрої
         const R = JSON.parse(rs);
         const pick = fresh(S) ? 'cloud' : await App.choose(S, R);
+        if (turn !== leadTurn) return;                        // поки вибирали, ведучим стало інше вікно
         if (pick === 'cloud') { R.uid = uid; App.apply(R); setBase(canon(R)); }
         else if (pick === 'local') setBase(canon(R));          // база = хмара, тож злиття залишить версію пристрою
         // 'merge': бази немає — об'єднуємо все
@@ -399,7 +409,29 @@ async function start() {
       ready = true; sync();
     }, e => set({ st: 'error', err: e.code }));
   }
-  if (!leader) navigator.locks.request('quests-sync-leader', () => new Promise(() => { leader = true; beginState(); coopStart(); }));
+  /* ведуче вікно. Кожне стоїть у черзі (коли ведуче закриють — естафету бере наступне),
+     а вікно, яке відкрили чи торкнулись, забирає роль одразу (steal) */
+  let queued = false, stealing = false;
+  function lead() { leader = true; leadTurn++; beginState(); coopStart(); coopCheck(); coopSchedule(0); }
+  function unlead() {
+    leader = false; leadTurn++;
+    if (unsub) unsub(); unsub = null; ready = false; pending = null; coop1 = false;
+    clearTimeout(timer); clearTimeout(coopTimer);
+  }
+  function takeLead(steal) {
+    if (steal ? stealing : queued) return;
+    if (steal) stealing = true; else queued = true;
+    let had = false;
+    navigator.locks.request('quests-sync-leader', steal ? { steal: true } : {}, () => { had = true; if (steal) stealing = false; if (!leader) lead(); return new Promise(() => {}); })
+      .catch(() => { if (steal) stealing = false; else queued = false; if (had) unlead(); if (had || steal) takeLead(false); });
+  }
+  if (!leader) {
+    const mine = () => { if (!leader && !document.hidden) takeLead(true); };
+    takeLead(document.hidden === false);
+    takeLead(false);
+    document.addEventListener('visibilitychange', mine);
+    for (const e of ['focus', 'pointerdown', 'keydown']) addEventListener(e, mine, true);
+  }
 
   A.onAuthStateChanged(auth, u => {
     if (unsub) unsub(); unsub = null; if (attUnsub) attUnsub(); attUnsub = null; coopStop(); ready = false; synced1 = false; ref = null; uid = u ? u.uid : null;

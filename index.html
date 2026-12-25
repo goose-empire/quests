@@ -1748,7 +1748,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
 <div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
-<script>window.APPV='v82';
+<script>window.APPV='v83';
 {
 const XP={1:10,2:25,3:50};
 /* анти-фарм: повний XP до XPCAP за день, далі по XPOVER; повний бос лише BOSSDAY разів на день;
@@ -2919,7 +2919,7 @@ window.QuestApp={
   get:()=>({...S,lists:S.lists.filter(l=>!l.coop)}),store,
   apply(ns){if(!ns||!Array.isArray(ns.lists))return;snapshot(false);ns.log=ns.log||[];ns.days=ns.days||[];
     const co=S.lists.filter(l=>l.coop),ids=new Set(co.map(l=>l.id));ns.lists=[...ns.lists.filter(l=>!l.coop&&!ids.has(l.id)),...co];S=ns;trSamples();store();refresh(true)},
-  fresh:freshFromStore,
+  fresh:freshFromStore,stale:()=>otherV!=null,
   busy(){const a=document.activeElement;return !!(a&&(a.classList&&a.classList.contains('tx')||a.id==='title'))||$('boss').classList.contains('show')||!!document.querySelector('.fx2.bx,#fin,#land')||!$('cMenu').hidden||$('sheet').classList.contains('show')},
   status(x){const was=SY.user&&SY.user.id;
     // поки Google не відповів — показуємо того, хто був увійшов минулого разу, а не «Гість»
