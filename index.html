@@ -1748,7 +1748,7 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
   <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
 <div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
-<script>window.APPV='v83';
+<script>window.APPV='v84';
 {
 const XP={1:10,2:25,3:50};
 /* анти-фарм: повний XP до XPCAP за день, далі по XPOVER; повний бос лише BOSSDAY разів на день;
@@ -2113,7 +2113,7 @@ $('catBtn').onclick=()=>openPicker(curL().cat);
 $('pinL').onclick=()=>{const l=curL();l.pinned=!l.pinned;l.pinAt=Date.now();save(false);headL();buzz(10);closeMenu();if(l.pinned)sparks(...centre($('catBtn')),10,30,['#ffd27a','#ffb02e']);showSnack(l.pinned?T('pinnedS'):T('unpinnedS'))};
 /* меню: co-op пункти; учасник замість «Видалити» має «Вийти» (у два натискання) */
 let leaveArm=0;
-function coMenu(l){const m=coM(l),own=!m||m.owner===myId(),n=m?coPlayers(m).length:0;
+function coMenu(l){const m=coM(l),own=m?m.owner===myId():!l.coop,n=m?coPlayers(m).length:0;
   $('coopTxt').textContent=m&&n>1?T('coPlayers'):T('coInvite');$('coopN').textContent=m&&n>1?n:'';
   $('delL').hidden=!!l.coop;$('leaveL').hidden=!(l.coop&&!own);$('archL').hidden=false;
   leaveArm=0;$('leaveL').classList.remove('sure');$('leaveTxt').textContent=T('coLeave');$('leaveHelp').hidden=true}
@@ -2866,7 +2866,7 @@ let otherV=null,otherBase=null;
 function takeOther(){
   if(otherV==null||QuestApp.busy())return;const v=otherV;otherV=null;let ns;try{ns=JSON.parse(v)}catch(e){return}
   if(otherBase&&lastStored!==otherBase&&window.__merge3){try{ns=window.__merge3(JSON.parse(otherBase),S,ns)}catch(e){}} // поки друкував тут — злити
-  otherBase=null;ns.log=ns.log||[];ns.days=ns.days||[];S=ns;
+  otherBase=null;ns.log=ns.log||[];ns.days=ns.days||[];ns.lists=coPurge(ns.lists);S=ns;
   if(JSON.stringify(S)!==v)store();else lastStored=v;
   refresh(true);window.QuestSync&&QuestSync.push();
 }
@@ -2971,6 +2971,13 @@ let CO=lsJ('quests-co',{}),PRES={},UNREAD=lsJ('quests-unread',{}),HOLD={},FRESH=
 const coSave=()=>lsJset('quests-co',CO);
 const myId=()=>(SY.user&&SY.user.id)||null;
 const QC=()=>window.QuestSync&&QuestSync.coop;
+// завершені co-op: інше вікно цього пристрою може повернути такий список зі свого старого стану.
+// Чужий прибираємо, а свій (own, у сховищі з «!») знов робимо звичайним
+const coEnded=()=>lsJ('quests-co-end',[]);
+const coEnd=(lid,on,own)=>{const a=coEnded(),b=a.filter(x=>x!==lid&&x!=='!'+lid);if(on)b.push((own?'!':'')+lid);if(on||b.length!==a.length)lsJset('quests-co-end',b.slice(-40))};
+const coPurge=L=>{const z=coEnded();if(!z.length)return L;
+  return L.filter(l=>{if(!l.coop)return true;if(z.includes('!'+l.coop)){delete l.coop;delete l.coAt}return !z.includes(l.coop)})};
+S.lists=coPurge(S.lists);
 const coL=lid=>S.lists.find(l=>l.coop===lid);
 const coM=l=>l&&l.coop&&CO[l.coop]||null;
 const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
@@ -3004,8 +3011,9 @@ const coopBridge={
   pres(lid,m){PRES[lid]=m;coRefresh()},
   apply(lid,x,info){
     let l=coL(lid)||(CO[lid]&&CO[lid].owner===myId()?S.lists.find(q=>q.id===x.id&&!q.coop):null);const me=myId(),prev=info&&info.prev,by=info&&info.by;
+    if(!l&&info&&info.by===null)return;   // власний запис повернувся, коли список уже завершили, — не воскрешаємо
     if(!l){l={id:x.id,open:true,created:Date.now(),coop:lid};S.lists.push(l)}
-    l.coop=lid;['title','cat','inf','clr'].forEach(k=>{if(x[k]===undefined)delete l[k];else l[k]=x[k]});l.items=x.items||[];
+    coEnd(lid,false);l.coop=lid;['title','cat','inf','clr'].forEach(k=>{if(x[k]===undefined)delete l[k];else l[k]=x[k]});l.items=x.items||[];
     // що змінив інший гравець: нові квести — спалах його кольором, виконані — закреслені на місці
     const other=by&&by!==me,p=other?coP(CO[lid],by):null;
     if(other&&prev){const P0=new Map((prev.items||[]).map(i=>[i.id,i]));const add=[],dn=[];
@@ -3027,11 +3035,14 @@ const coopBridge={
   gone(lid,kind,late){
     // «прибрали» може бути й твоїм виходом з іншого пристрою — чекаємо, поки особиста синхронізація принесе S.coLeft
     if(kind==='rm'&&!late){setTimeout(()=>coopBridge.gone(lid,kind,true),6000);return}
-    const l=coL(lid),mine=CO[lid]&&CO[lid].owner===myId();delete CO[lid];coSave();delete UNREAD[lid];lsJset('quests-unread',UNREAD);
+    if(late){freshFromStore();if(otherV!=null){setTimeout(()=>coopBridge.gone(lid,kind,true),6000);return}}   // тут застарілий стан, а вікно зайняте — не пишемо його поверх свіжого
+    const l=coL(lid),mine=CO[lid]&&CO[lid].owner===myId(),again=coEnded().includes(lid);   // again — копію вже пропонували
+    if(!coEnded().includes('!'+lid))coEnd(lid,true,mine&&kind==='end');
+    delete CO[lid];coSave();delete UNREAD[lid];lsJset('quests-unread',UNREAD);
     if(!l)return;closeCo();closeMenu();
-    if((S.coLeft||[]).includes(lid)){S.lists=S.lists.filter(x=>x!==l);store();if(view==='list'&&cur===l.id)goBack();else coRefresh(true);return}
-    if(mine&&kind==='end'){S.lists=S.lists.filter(x=>x!==l);store();if(view==='list'&&cur===l.id)goBack();else coRefresh(true);return}
-    // ↑ власник завершив на іншому пристрої — список повернеться через особисту синхронізацію
+    const own=coEnded().includes('!'+lid);
+    if(own){S.lists=coPurge(S.lists);save(false);if(view==='list'&&curL())headL();coRefresh(true);return}   // власник завершив в іншому місці — список знов звичайний
+    if(again||(S.coLeft||[]).includes(lid)){S.lists=S.lists.filter(x=>x!==l);store();if(view==='list'&&cur===l.id)goBack();else coRefresh(true);return}
     const g=lsJ('quests-gone',[]);const m=lsJ('quests-co-last',{})[lid]||{};
     g.push({lid,kind,t:l.title||'',on:m.on||'',cat:l.cat,items:l.items});lsJset('quests-gone',g);
     S.lists=S.lists.filter(x=>x!==l);store();
@@ -3130,14 +3141,14 @@ $('coopSheet').addEventListener('click',async e=>{
       const p=coP(CO[l.coop],id);await QC().remove(l.coop,id);showSnack(T('coRemovedN',p.n));buzz([10,30,10]);return}
     const al=g('[data-allow]');if(al){await QC().allow(l.coop,al.dataset.allow);showSnack(T('coAllowed'));return}
     if(g('#coEnd')){if(coSure!=='end'){coArm('end');return}if(!coOk('end'))return;coSure=null;
-      const lid=l.coop;await QC().end(lid);delete l.coop;delete CO[lid];coSave();save(false);closeCo();headL();render();showSnack(T('coEnded'));buzz([10,40,10]);return}
+      const lid=l.coop;await QC().end(lid);coEnd(lid,true,true);S.lists=coPurge(S.lists);delete CO[lid];coSave();save(false);closeCo();headL();render();showSnack(T('coEnded'));buzz([10,40,10]);return}
     if(g('#coLeave')){if(coSure!=='leave'){coArm('leave');return}if(!coOk('leave'))return;coLeave();return}
     if(g('#coEdit')||g('[data-me]')){closeCo();nameEdit();return}
   }catch(x){showSnack(T(navigator.onLine?'coErr':'coOffline'));coSheet()}
 });
 async function coLeave(){const l=curL();if(!l||!l.coop)return;const lid=l.coop;closeCo();closeMenu();S.coLeft=[...(S.coLeft||[]).filter(x=>x!==lid),lid].slice(-20);
   try{await QC().leave(lid)}catch(x){showSnack(T(navigator.onLine?'coErr':'coOffline'));return}
-  delete CO[lid];coSave();S.lists=S.lists.filter(x=>x!==l);save(false);goBack();showSnack(T('coLeft',l.title||T('untitled')));buzz([10,30,10])}
+  coEnd(lid,true);delete CO[lid];coSave();S.lists=S.lists.filter(x=>x.coop!==lid);save(false);goBack();showSnack(T('coLeft',l.title||T('untitled')));buzz([10,30,10])}
 // ім'я редагується лише в профілі: відкриваємо профіль одразу з полем імені
 function nameEdit(){if(view!=='profile')openView('profile');pnEdit=true;renderSync()}
 

@@ -94,6 +94,7 @@ async function start() {
   // застосувати стан локально; якщо людина саме друкує — дочекатися й злити з її свіжими змінами
   function applyLocal(from, target) {
     if (App.busy()) { pending = { from, target }; return; }
+    if (App.fresh) App.fresh();
     const cur = App.get();
     const x = canon(cur) === canon(from) ? target : merge3(from, cur, target);
     x.uid = uid; App.apply(x);
@@ -181,19 +182,22 @@ async function start() {
     const q = F.query(F.collection(db, 'coop'), F.where('mids', 'array-contains', uid));
     // з метаданими: так дізнаємось, коли перший знімок прийшов уже з сервера, а не з кешу
     coopUnsub = F.onSnapshot(q, { includeMetadataChanges: true }, snap => {
-      for (const c of snap.docChanges()) {
+      // разом зі змінами метаданих: якщо чуже прийшло, поки наш запис ще летів (так буває при вступі), воно позначене «моїм»,
+      // а друга подія, вже підтверджена сервером, відрізняється лише метаданими — без неї список не з'являвся
+      for (const c of snap.docChanges({ includeMetadataChanges: true })) {
         const lid = c.doc.id;
-        if (c.type === 'removed') { if (leader) coopGone(lid); continue; }
+        if (c.type === 'removed') { delete coopWait[lid]; if (leader) coopGone(lid); continue; }
         coopRemote(lid, c.doc.data(), c.doc.metadata && c.doc.metadata.hasPendingWrites);
       }
       if (!(snap.metadata && snap.metadata.fromCache)) { coopIds = new Set(snap.docs.map(d => d.id)); coopCheck(); }
     }, e => { console.warn('co-op listen', e); set({ st: 'error', err: e.code }); });
   }
-  function coopCheck() {                                 // списки, з яких тебе прибрали, поки апка була закрита або це вікно не було ведучим
-    if (coop1 || !leader || !coopIds) return;
-    coop1 = true;
+  // co-op списки, яких у хмарі вже немає (завершили, прибрали, поки апка була закрита чи це вікно не було ведучим).
+  // Звіряємо щоразу, а не лише на старті: інше вікно могло повернути завершений список зі свого старого стану
+  function coopCheck() {
+    if (!leader || !coopIds) return;
     App.coop.ids().forEach(lid => { if (!coopIds.has(lid) && !App.coop.fresh(lid)) coopGone(lid); });
-    coopSchedule(0);
+    if (!coop1) { coop1 = true; coopSchedule(0); }
   }
   function coopRemote(lid, d, mine) {
     const meta = { owner: d.owner, members: d.members || {}, blocked: d.blocked || {}, code: d.code || '', me: uid };
@@ -214,13 +218,25 @@ async function start() {
   }
   setInterval(() => { if (App.busy && !App.busy()) for (const lid in coopWait) { const d = coopWait[lid]; delete coopWait[lid]; coopRemote(lid, d, false); } }, 700);
   function unhere(lid) { if (hereLid === lid) { hereLid = null; clearInterval(hereT); } }
+  const goneNow = new Set();
   function coopGone(lid) {
-    unhere(lid);
+    unhere(lid); delete coopWait[lid];
     if (leaving.has(lid)) { leaving.delete(lid); return; }
+    if (goneNow.has(lid)) return; goneNow.add(lid);
     if (presUnsub[lid]) { presUnsub[lid](); delete presUnsub[lid]; }
+    const me = uid, bye = kind => {
+      if (App.fresh) App.fresh();
+      if (App.stale && App.stale()) return;              // це вікно має застарілий стан і зараз зайняте: записало б його поверх свіжого. coopCheck повторить
+      App.coop.gone(lid, kind); cbSet(lid, null);
+    };
     // документа немає — co-op завершили; є, але читати не можна — тебе прибрали
-    F.getDoc(cRef(lid)).then(s => { if (!s.exists()) { App.coop.gone(lid, 'end'); cbSet(lid, null); } else App.coop.meta(lid, null); })
-      .catch(e => { if (e && e.code === 'permission-denied') { App.coop.gone(lid, 'rm'); cbSet(lid, null); } });
+    F.getDoc(cRef(lid)).then(s => {
+      if (uid !== me) return;
+      if (!s.exists()) bye('end');
+      else if ((s.data().mids || []).includes(uid)) coopRemote(lid, s.data(), false);   // насправді ти ще в грі
+      else bye('rm');
+    }).catch(e => { if (uid === me && e && e.code === 'permission-denied') bye('rm'); })  // без мережі — перевіримо наступного разу
+      .finally(() => setTimeout(() => goneNow.delete(lid), 8000));
   }
   function coopSchedule(ms) { clearTimeout(coopTimer); coopTimer = setTimeout(coopPush, ms); }
   async function coopPush() {
@@ -249,7 +265,7 @@ async function start() {
     coopBusy = false;
     if (coopAgain) coopSchedule(2000);
   }
-  setInterval(() => { if (uid && navigator.onLine) coopPush(); }, 20000);
+  setInterval(() => { if (uid && navigator.onLine) { coopCheck(); coopPush(); } }, 20000);
   /* запрошення: власник тримає inv/{code} свіжим, щоб запрошений бачив назву й перші квести */
   const invLast = {};
   function invSync(lid, d) {
@@ -347,7 +363,7 @@ async function start() {
   };
 
   window.QuestSync = {
-    v: 'v83',
+    v: 'v84',
     coop: coopApi,
     async login() {
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
