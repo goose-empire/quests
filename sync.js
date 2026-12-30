@@ -363,7 +363,7 @@ async function start() {
   };
 
   window.QuestSync = {
-    v: 'v85',
+    v: 'v86',
     coop: coopApi,
     async login() {
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });

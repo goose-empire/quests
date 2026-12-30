@@ -1006,16 +1006,6 @@ button.srow:hover,button.srow:focus-visible{border-left-color:var(--a);outline:n
 .welc button.lnk{border:0;padding:0 6px;color:var(--dim);text-transform:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 /* коучинг: підсвітка цілі + бульбашка */
-.cring{position:absolute;z-index:35;pointer-events:none;border:2px solid var(--a);box-shadow:0 0 0 4px #ffb02e33,0 0 18px #ffb02eaa;animation:cring 1.4s ease-in-out infinite}
-.cring.fx{position:fixed}
-@keyframes cring{50%{box-shadow:0 0 0 9px #ffb02e00,0 0 26px #ffb02e}}
-.coach{position:absolute;z-index:36;display:flex;align-items:center;gap:6px;max-width:min(320px,calc(100vw - 24px));padding:8px 6px 8px 12px;background:#120c03;border:1px solid var(--a);box-shadow:0 0 16px #ffb02e66,0 8px 24px #000;font-size:13px;font-weight:600;color:#f2efe6;animation:sgin .3s ease both}
-.coach.fx{position:fixed}.dock>.cring,.dock>.coach{position:absolute}
-.coach::before{content:"";position:absolute;left:var(--ax,24px);width:10px;height:10px;background:#120c03;border:solid var(--a);transform:rotate(45deg)}
-.coach.dn::before{top:-6px;border-width:1px 0 0 1px}
-.coach.up::before{bottom:-6px;border-width:0 1px 1px 0}
-.coach .cok{flex:none;min-height:34px;padding:0 10px;font-weight:800;font-size:12px;text-transform:uppercase;background:var(--a);color:#120c03}
-.coach .cx{flex:none;display:grid;place-items:center;width:34px;height:34px;color:var(--dim)}.coach .cx svg{width:14px;height:14px}
 
 /* пропозиція увійти після 3 квестів */
 .signc{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:min(560px,calc(100vw - 20px));transform:translateX(-50%);padding:14px;background:var(--diag),linear-gradient(90deg,#2b1c06,#120c03);border:1px solid var(--a);box-shadow:0 0 22px #ffb02e55,0 12px 30px #000;animation:sgin .35s ease both}
@@ -1433,10 +1423,8 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .it.sw.swd .slide{transition:none}
 .it{touch-action:pan-y}
 .under{position:absolute;inset:0;display:none;justify-content:flex-end;background:var(--diag),var(--warm)}
-.it.sw .under,.it.peek .under{display:flex}
+.it.sw .under{display:flex}
 /* туторіал: рядок сам відʼїжджає вліво й показує «Фото» */
-.it.peek{overflow:hidden}.it.peek .slide{background:#000;animation:peek 2.6s .5s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes peek{0%,15%,75%,100%{transform:none}35%,55%{transform:translateX(-72px)}}
 .under button{width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:#ffb02e;text-shadow:1px 1px 0 #0008}
 .under button svg{width:24px;height:24px}
 .it.dropping .slide{box-shadow:inset 0 0 0 2px var(--a)}
@@ -1740,13 +1728,44 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .lvup .in{background:var(--diag),var(--hotband);padding:10px}
 .lvup b{display:block;font-size:20px;font-weight:800;text-transform:uppercase;color:#fff3d1;text-shadow:0 0 8px var(--a)}
 .lvup span{font-size:13px;font-weight:600;color:#fff3d1}
+
+/* ===== ПАСИВНИЙ ТУТОРІАЛ ===== */
+#tut{position:fixed;inset:0;z-index:60;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tspot{position:fixed;z-index:61;pointer-events:none;border:2px solid var(--a);box-shadow:0 0 0 200vmax #0008,0 0 18px #ffb02eaa;transition:left .3s,top .3s,width .3s,height .3s}
+/* схована рамка: нульова за екраном, тож затемнення суцільне; без transition, щоб не їхала */
+.tspot.off{left:-9px!important;top:-9px!important;width:0!important;height:0!important;border-color:transparent;transition:none}
+.tfing{position:fixed;left:-17px;top:-17px;width:34px;height:34px;z-index:62;pointer-events:none;opacity:0;transition:opacity .2s}
+.tfing i{position:absolute;inset:0;border-radius:50%;background:#fff3c455;border:2px solid #fff3c4;box-shadow:0 0 14px #ffb02e,0 0 0 2px #000a;transition:transform .14s}
+.tfing.tap i{transform:scale(.68);background:#fff3c4cc}
+.tfing.show{opacity:1}
+.tcard{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:63;width:min(560px,calc(100vw - 20px));transform:translateX(-50%);padding:12px 14px 14px;background:var(--diag),linear-gradient(90deg,#2b1c06,#120c03);border:1px solid var(--a);box-shadow:0 0 22px #ffb02e55,0 12px 30px #000}
+.tcard .ttop{display:flex;align-items:center;gap:10px;margin:-6px 0 4px;font-size:12px;font-weight:700;color:#c2a368}
+.tcard .tbar{flex:1;display:flex;gap:3px}
+.tcard .tbar i{flex:1;height:5px;background:#3a2a10;transform:skewX(-20deg)}
+.tcard .tbar i.on{background:var(--a);box-shadow:0 0 6px #ffb02e88}
+.tcard .tskip{min-height:44px;padding:0 0 0 8px;color:#c2a368;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.tcard .ttx{min-height:84px}
+.tcard .ttx b{display:block;font-size:15px;line-height:1.4;color:#f2efe6}
+.tcard .ttx p{margin:4px 0 0;font-size:13px;line-height:1.45;color:#d9cfb4}
+.tcard .tbtns{display:flex;gap:8px;margin-top:10px}
+.tcard .tbtns button{min-height:48px;font-weight:800;font-size:14px;text-transform:uppercase;border:2px solid var(--a);color:var(--a)}
+.tcard .tprev{flex:none;width:52px;display:grid;place-items:center}
+.tcard .tprev[hidden]{display:none}
+.tcard .tprev svg{width:20px;height:20px}
+.tcard .tnext svg{width:22px;height:22px;flex:none}
+.tcard .tbtns .tnext{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--a);color:#120c03}
+.tcard button:focus-visible{outline:2px solid #fff3c4;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tspot,.tfing,.tfing i{transition:none}}
+body.tuton .wrap{padding-bottom:70vh}
+@media (max-height:640px){.tcard .ttx{min-height:0}.tcard .ttx p{font-size:12px}.tcard{padding:8px 12px 10px}.tcard .tbtns{margin-top:6px}}
+.fin .ln[hidden]{display:none}
 </style>
 <div class="boss" id="boss" role="dialog" data-ta="bossWin" aria-label="Бос переможений"><div class="cops"></div><div class="wave"></div>
   <div class="bband br"><div class="in"><h3 data-t="bossWin">Бос переможений</h3><p id="bName"></p></div><div class="bxp" id="bXp">+0</div></div>
   <div class="bskip" data-t="tapCont">торкнись, щоб продовжити</div></div>
 <div class="lvup br" id="lvup"><div class="in"><b id="lvupT"></b><span id="lvupS"></span></div></div>
 
-<script>window.APPV='v85';
+<script>window.APPV='v86';
 {
 const XP={1:10,2:25,3:50};
 /* анти-фарм: повний XP до XPCAP за день, далі по XPOVER; повний бос лише BOSSDAY разів на день;
@@ -1773,8 +1792,8 @@ let LANG=(()=>{try{const v=localStorage.getItem('quests-lang');if(v==='uk'||v===
 const pl=(n,f)=>LANG==='en'?(n===1?f[0]:f[1]):(n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2]);
 const QFS={uk:['квест','квести','квестів'],en:['quest','quests']};
 const DICT={
- uk:{setH:"Налаштування",statsH:"Статистика",langL:"Мова",instL:"Встановити на телефон",instS:"як звичайну апку, без браузера",howL:"Пройти туторіал ще раз",howS:"з самого початку",statsEmpty:"Виконай перший квест — тут з’явиться твоя статистика.",accOutT:"Гість",accOutS:"Лише на цьому пристрої",accWhy:"Після входу списки синхронізуються між твоїми пристроями. А ще їх можна вести разом із друзями в режимі co-op.",introT:"Списки звичайних справ як незвичайні квести",introP:"Виконуй справи — отримуй XP і качай рівень.",introP2:"Спершу пройди туторіал.",introTry:"Спробувати",introClean:"Почати з чистого",landDemo:{h:"Справи на тиждень",it:["Пробіжка 5 км","Здати квартальний звіт","Купити продукти"],r:[2,3,1]},cCheck:"Натисни на квадрат, щоб виконати квест",cRank1:"Тепер натисни на квест, щоб вибрати його",cRank2:"Натисни на стрілки, щоб змінити рівень квесту: звичайний, складний або бос",cPhoto:"Проведи пальцем по квесту вліво, щоб додати фото",cBack:"Натисни «Назад», щоб побачити всі свої списки",cAv:"Натисни сюди, щоб відкрити свій профіль",cNew:"Натисни «Новий список», щоб створити свій",lvK:"Новий рівень",bossK:"Бос",cPSign:"Натисни, щоб увійти через Google. Тоді списки будуть на всіх твоїх пристроях, і їх можна вести разом із друзями.",cPBack:"Натисни «Назад», щоб створити свій список",finK:"Навчання",finA:"Ти в",finB:"грі",finS:"Туторіал пройдено.<br>Тепер гра твоя.",finXp:"XP",finQ:"виконано",finL:"рівень",finGo:"Поооооїхали!",ok:"Зрозуміло",signT:"Збережи прогрес",signP:"Увійди через Google — списки будуть на всіх твоїх пристроях і не загубляться.",signGo:"Увійти",later:"Пізніше",demo:"Демо",dReset:"Новий користувач",dSign:"Увійти / вийти",dLang:"Мова",dNote:"Панель лише для прототипу",gin:"Увійти через Google",gout:"Вийти з акаунта",goutS:"Вийти",docTitle:"Quests Wanted",hudAria:"Профіль і налаштування",todayDone:"виконано сьогодні",bakLink:(n,t)=>n+' '+pl(n,['бекап','бекапи','бекапів'])+' · останній '+t,bakPick:"Обери бекап",bakSel:t=>'Обрано: '+t,smpT:"Це приклади",smpP:"Ми додали кілька списків, щоб показати, як усе працює. Повиконуй квести, позмінюй що хочеш — або почни з чистого аркуша.",smpClear:"Почати з нуля",smpKeep:"Гляну",smpAll:"Видалити всі приклади",smpGone:"Приклади видалено",sampleTag:"ПРИКЛАД",close:"Закрити",bakT:"Резервні копії",bakP:"Апка сама робить бекапи твоїх списків на цьому пристрої. Якщо щось зникло — віднови потрібний бекап.",bakNone:"Бекапів ще немає — перший з’явиться за кілька хвилин.",bakRestore:"Відновити",bakSure:"Точно?",bakDone:"Списки відновлено",bakInfo:(l,q)=>l+' '+pl(l,['список','списки','списків'])+' · '+q+' '+pl(q,['квест','квести','квестів']),infList:"Безмежний список",infHelp:"Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.",infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:"Так",no:"Ні",openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:"Усе виконано",attPhoto:"Фото",attN:n=>'Фото · '+n,attOpen:"Переглянути вкладення",attAdd:"Додати фото",attAdded:"Картинку додано",attAddedN:n=>'+'+n+' картинки до квесту',attDel:"Картинку видалено",attLeft:n=>'Картинку видалено · лишилось '+n,attFail:"Не вдалося зберегти картинку",vClose:"Закрити",vDel:"Видалити",vPrev:"Попередня",vNext:"Наступна",vHint:"Свайп угору чи вниз — закрити",vHintN:", вбік — наступна",vQR:"Біле тло, щоб сканер зчитав код з першого разу",vLoad:"Завантажую з хмари…",vOff:"Картинка ще в хмарі — підключись до інтернету, щоб її відкрити",nitroTip0:"виконай квест — і запустиш серію днів",garH:"Гараж",garNote:"Нагороди відкриваються з рівнем і нітро-серією. Тапни варіант, щоб глянути.",garSlot:{chk:"Галочка",lvl:"Новий рівень",boss:"Бос"},garN:{chk:{sparks:"Іскри",nitro:"Нітро-слід",stamp:"Штамп DONE"},lvl:{1:"Тост",3:"Тихий",2:"Великий номер"},boss:{1:"Мигалки",3:"Кіно-смуги",2:"Шторки"}},garOn:"Встановлено",garLv:(n,m)=>`Рівень ${n} · зараз ${m}`,garSt:(n,m)=>`Серія ${n} днів · рекорд ${m}`,garNew:t=>"Відкрито в Гаражі: "+t,garQ:"Квест-бос",xpWhy:{fresh:"щойно створений",boss:"ліміт босів на сьогодні",cap:"двигун перегрівся до завтра"},nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:"виконай квест сьогодні, щоб продовжити",nitro:"НІТРО!",nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:"НІТРО · СЕРІЯ",nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:"Тут твій <b>профіль</b>: прогрес, вхід через Google і мова",hintClose:"Закрити підказку",streakNow:"серія, днів поспіль",today:"Сьогодні",streak:"Серія",myLists:"Мої списки",instTxt:"Встанови Quests Wanted як застосунок — з іконкою і без браузера.",instBtn:"Встановити",homeNote:"Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.",catAria:"Категорія списку",titlePh:"Назва списку",moreAria:"Дії зі списком",archive:"Архівувати",unarchive:"Повернути з архіву",delList:"Видалити список",inArchive:"Список в архіві",restore:"Повернути",newQuest:"Новий квест",profileTitle:"Профіль",newList:"Новий список",back:"Назад",cloudHas:"У хмарі вже є прогрес",chooseP:"Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?",merge:"Об’єднати (радимо)",mergeSub:"Списки з обох місць, досвід складеться.",takeCloud:"Взяти з хмари",takeCloudSub:"Дані з цього пристрою буде замінено.",keepLocal:"Залишити з цього пристрою",keepLocalSub:"Дані в хмарі буде замінено.",pinTop:"Закріпити нагорі",unpin:"Відкріпити",pinList:"Закріпити",unpinList:"Відкріпити",undo:"Скасувати",category:"Категорія",prev:"Попередня",next:"Наступна",select:"Обрати",bossWin:"Бос переможений",tapCont:"торкнись, щоб продовжити",days:n=>n+' '+pl(n,['день','дні','днів']),listsN:n=>'Списків: '+n,levelXp:(l,x)=>`Рівень ${l} · ${x} XP`,done:"Виконано",pickQuest:"Обери квест",untitled:"Без назви",sample:"[приклад]",open:t=>'Відкрити '+t,more:n=>'+ ще '+n,allDone:"Усе виконано",empty:"Порожньо",showList:"Показати списком",showPv:"Показати прев’ю",allArch:"Усі списки в архіві.",noLists:"Жодного списку.",tapNew:" Натисни «Новий список» унизу.",pinned:"Закріплені",allLists:"Усі списки",archN:n=>'Архів: '+n,snRestored:"Список повернуто",snArchived:"Список в архіві",snDeleted:"Список видалено",snQuestDel:"Квест видалено",dlab:(d,m)=>d+' '+m,done30:n=>pl(n,QFS.uk)+' виконано за останні 30 днів',xp30:"XP за 30 днів",act30:"активних днів із 30",retro:"Ретроспектива · 30 днів",chartAria:n=>'Виконані квести по днях за останні 30 днів, усього '+n,todayL:"сьогодні",lg1:"звичайні",lg2:"складні",lg3:"боси",histEmpty:"Тут з’явиться твоя історія — виконай перший квест.",byRank:"За рангом",byCat:"За категоріями",allTime:"За весь час",doneAll:n=>pl(n,QFS.uk)+' виконано',xpEarned:"XP зароблено",bestStreak:"найкраща серія, днів",bossesDef:"босів переможено",bestDay:(lab,n,x)=>`Найкращий день місяця: ${lab} — ${n} ${pl(n,QFS.uk)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.uk),markUndone:"Позначити невиконаним",complete:"Виконати",itemAria:"Пункт списку",rank:"Ранг",del:"Видалити",trackClear:"Траса чиста. Усі квести виконано.",emptyList:"Порожньо. Додай перший квест.",doneN:n=>'Виконано: '+n,newLevel:n=>'Новий рівень '+n,titleL:t=>'Звання: '+t,st:{local:"Лише на цьому пристрої",saving:"Зберігаю в хмару…",synced:"Синхронізовано",offline:"Офлайн — синхронізую, щойно з’явиться мережа",error:"Помилка синхронізації"},summary:(n,l,q)=>`${n} ${pl(n,['список','списки','списків'])} · рівень ${l} · ${q} ${pl(q,QFS.uk)}`,sync:"Синхронізація",gacc:"Google-акаунт",signOut:"Вийти з акаунта",signIn:"Увійти через Google",syncP:"Зараз списки зберігаються лише на цьому пристрої. Увійди через Google — і вони будуть у хмарі та на всіх твоїх пристроях.",langH:"Мова · Language",ranks:["Звичайний","Складний","Бос"],titles:["Початківець","Вуличний гонщик","Нічний їздець","Гроза трафіку","Неуловимий","Майстер дрифту","Король траси","Легенда міста","Most Wanted"],mon:["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"],cats:["Головний квест","Шопінг","Подорож","Хатні справи","Робота","Спорт","Навчання","Здоров’я","Кіно й серіали","Ідеї"],coNew:"Є нові зміни від інших",pinnedS:"Закріплено нагорі",unpinnedS:"Відкріплено",coInvite:"Запросити в co-op",coPlayers:"Co-op гравці",coNoSync:"Co-op працює через хмару, а її тут не налаштовано.",coNeedSign:"Co-op списки живуть у хмарі, тож спершу увійди через Google.",coSignBtn:"Увійти через Google",coLive:"Усі бачать зміни одразу. XP отримує той, хто виконав квест першим.",coInvP:t=>`Запроси когось у «${t}», щоб додавати й виконувати квести разом. Решта твоїх списків лишається приватною.`,coRelinkQ:"Зробити нове посилання? Поточне перестане працювати, тож тим, хто ще не приєднався, знадобиться нове.",coRelinkGo:"Нове посилання",cancel:"Скасувати",coRelinkA:"Зробити нове посилання",coActiveN:n=>'Посилання діє · приєдналось: '+n,coActive0:"Посилання діє · ще ніхто не приєднався",coSend:"Надіслати",coCopy:"Копіювати",coOffline:"Немає інтернету — для co-op потрібна мережа.",coFull:n=>`Co-op заповнено (${n}/${n}). Прибери когось, щоб запросити ще.`,coBelongs:(t,o)=>`Власник «${t}» — ${o}. Усі бачать зміни одразу, а XP отримує той, хто виконав квест першим.`,coPeople:"Гравці",coNameA:"Змінити ім’я в профілі",nmA:"Твоє ім’я",nmEdit:"Змінити ім’я",nmHint:"Так тебе бачать гравці в co-op списках",coYou:"(ти)",coOwner:"власник",coPlayer:"гравець",coHere:"зараз тут",coDone:"виконано",coRemoveA:n=>'Прибрати: '+n,coRemove:"Прибрати",coRemoved:"Прибрані",coBlocked:"не приєднається за посиланням",coAllow:"Дозволити",coFine:n=>`Хто має посилання й увійде через Google, може приєднатися — до ${n} гравців. Прибрані за цим посиланням не повернуться.`,coEnd:"Завершити co-op",coEndSure:"Точно? Інші втратять список",coLeave:"Вийти зі списку",coLeaveSure:"Натисни ще раз, щоб вийти",coLeaveHint:"Список зникне з твоїх. Повернутися можна лише за новим запрошенням.",coShareTxt:t=>`Го разом у «${t}» у Quests Wanted`,coCopied:"Посилання скопійовано",coRelinked:"Нове посилання готове",coRemovedN:n=>n+' — прибрано',coAllowed:"Знову може приєднатися",coEnded:"Co-op завершено — список знову лише твій",coErr:"Не вдалося. Спробуй ще раз.",coLeft:t=>`Ти більше не в «${t}»`,coNameSaved:"Ім’я збережено",coIn:"Ти в грі!",joinOld:"Це посилання<br>більше не діє",joinFull:()=>'Co-op уже заповнено',joinBlocked:"Приєднатися<br>не вийде",joinFullS:"CO-OP FULL",joinNoS:"NO ACCESS",joinDeadS:"LINK EXPIRED",joinOldP:"Власник зробив нове посилання. Попроси надіслати його ще раз.",joinBlockedP:"Власник прибрав тебе з цього списку. Якщо це помилка — напиши йому.",joinFullP:"У списку вже 10 гравців.",joinDeniedP:"Можливо, список уже заповнено або власник тебе прибрав. Напиши йому.",joinStamp:"CO-OP INVITE",joinH:o=>`${o} кличе тебе<br>у co-op`,joinH0:"Тебе запросили<br>у co-op список",joinN:n=>'Гравців: '+n,joinJust:o=>'Поки лише '+o,joinP:"Додавайте й виконуйте квести разом. XP отримує той, хто виконав першим.",joinSign:"Увійти через Google і приєднатися",notNow:"Не зараз",joinSignNote:"Co-op списки живуть у хмарі, тож потрібен акаунт. Твої списки на цьому пристрої лишаться як є.",joinBtn:"Приєднатися",joinBusy:"Приєднуємось…",joinLoad:"Завантаження…",joinSlow:"Ще трохи…",retry:"Ще раз",goneRm:(o,t)=>`Тебе прибрано з «${t}»`,goneEnd:(o,t)=>`Co-op у «${t}» завершено`,keepCopy:"Зберегти копію",invCard:"Тебе запросили в co-op список",view:"Глянути",copySfx:"(копія)",copyKept:"Копію збережено в твоїх списках",coNoPhoto:"Фото в co-op списках — згодом"},
- en:{setH:"Settings",statsH:"Stats",langL:"Language",instL:"Install on your phone",instS:"like a normal app, no browser",howL:"Run the tutorial again",howS:"from the very start",statsEmpty:"Complete your first quest — your stats will show up here.",accOutT:"Guest",accOutS:"Only on this device",accWhy:"Once you sign in, lists are synced across your devices. You can also run them in co-op mode with friends.",introT:"Ordinary to-dos as extraordinary quests",introP:"Tick off tasks, earn XP and level up.",introP2:"Start with the tutorial.",introTry:"Try it",introClean:"Start empty",landDemo:{h:"This week",it:["Run 5 km","File the quarterly report","Buy groceries"],r:[2,3,1]},cCheck:"Tap the box to complete the quest",cRank1:"Now tap a quest to select it",cRank2:"Tap the arrows to change the quest’s level: normal, hard or boss",cPhoto:"Swipe the quest left to add a photo",cBack:"Tap “Back” to see all your lists",cAv:"Tap here to open your profile",cNew:"Tap “New list” to make your own",lvK:"Level up",bossK:"Boss",cPSign:"Tap to sign in with Google. Your lists will be on all your devices, and you can share them with friends.",cPBack:"Tap “Back” to make a list of your own",finK:"Training",finA:"You’re",finB:"in",finS:"Tutorial complete.<br>Now it’s your game.",finXp:"XP",finQ:"done",finL:"level",finGo:"Let’s gooo!",ok:"Got it",signT:"Save your progress",signP:"Sign in with Google — your lists will be on all your devices and never get lost.",signGo:"Sign in",later:"Later",demo:"Demo",dReset:"New user",dSign:"Sign in / out",dLang:"Language",dNote:"Prototype-only panel",gin:"Sign in with Google",gout:"Sign out",goutS:"Sign out",docTitle:"Quests Wanted",hudAria:"Profile & settings",todayDone:"done today",bakLink:(n,t)=>n+(n===1?' snapshot':' snapshots')+' · latest '+t,bakPick:"Pick a snapshot",bakSel:t=>'Selected: '+t,smpT:"These are examples",smpP:"We added a few lists to show how everything works. Complete some quests, change anything — or start from a clean slate.",smpClear:"Start fresh",smpKeep:"Look around",smpAll:"Delete all examples",smpGone:"Examples deleted",sampleTag:"EXAMPLE",close:"Close",bakT:"Backups",bakP:"The app keeps snapshots of your lists on this device. If something disappeared, restore a snapshot.",bakNone:"No snapshots yet — the first one appears in a few minutes.",bakRestore:"Restore",bakSure:"Sure?",bakDone:"Lists restored",bakInfo:(l,q)=>l+(l===1?' list':' lists')+' · '+q+(q===1?' quest':' quests'),infList:"Endless list",infHelp:"For lists that never end, like shopping. No progress bar — just what’s left.",infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:"Yes",no:"No",openA:n=>n+(n===1?' open quest':' open quests'),allClear:"All done",attPhoto:"Photo",attN:n=>'Photos · '+n,attOpen:"View attachment",attAdd:"Add photo",attAdded:"Image added",attAddedN:n=>'+'+n+' images added',attDel:"Image deleted",attLeft:n=>'Image deleted · '+n+' left',attFail:"Couldn’t save the image",vClose:"Close",vDel:"Delete",vPrev:"Previous",vNext:"Next",vHint:"Swipe up or down to close",vHintN:", sideways for next",vQR:"White background so scanners read it first time",vLoad:"Loading from the cloud…",vOff:"This image is still in the cloud — go online to open it",nitroTip0:"finish a quest to start a streak",garH:"Garage",garNote:"Rewards unlock with your level and nitro streak. Tap an option to preview it.",garSlot:{chk:"Checkmark",lvl:"Level up",boss:"Boss"},garN:{chk:{sparks:"Sparks",nitro:"Nitro trail",stamp:"DONE stamp"},lvl:{1:"Toast",3:"Quiet",2:"Big number"},boss:{1:"Sirens",3:"Cinema bars",2:"Shutters"}},garOn:"Equipped",garLv:(n,m)=>`Level ${n} · now ${m}`,garSt:(n,m)=>`${n}-day streak · best ${m}`,garNew:t=>"Unlocked in the Garage: "+t,garQ:"Boss quest",xpWhy:{fresh:"just created",boss:"boss limit for today",cap:"engine overheated till tomorrow"},nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:"finish a quest today to keep it going",nitro:"NITRO!",nitroRun:n=>T('days',n)+' in a row',nitroMile:"NITRO · STREAK",nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:"Your <b>profile</b> is here: progress, Google sign-in and language",hintClose:"Close hint",streakNow:"streak, days in a row",today:"Today",streak:"Streak",myLists:"My lists",instTxt:"Install Quests Wanted as an app — with its own icon and no browser bar.",instBtn:"Install",homeNote:"Lists marked [sample] are here to get you started — edit or delete them.",catAria:"List category",titlePh:"List name",moreAria:"List actions",archive:"Archive",unarchive:"Restore from archive",delList:"Delete list",inArchive:"This list is archived",restore:"Restore",newQuest:"New quest",profileTitle:"Profile",newList:"New list",back:"Back",cloudHas:"Progress already in the cloud",chooseP:"This account already has saved lists. What should happen to the progress on this device?",merge:"Merge (recommended)",mergeSub:"Lists from both places; XP adds up.",takeCloud:"Use the cloud",takeCloudSub:"Data on this device will be replaced.",keepLocal:"Keep this device",keepLocalSub:"Data in the cloud will be replaced.",pinTop:"Pin to top",unpin:"Unpin",pinList:"Pin",unpinList:"Unpin",undo:"Undo",category:"Category",prev:"Previous",next:"Next",select:"Select",bossWin:"Boss defeated",tapCont:"tap to continue",days:n=>n+' '+pl(n,['day','days']),listsN:n=>'Lists: '+n,levelXp:(l,x)=>`Level ${l} · ${x} XP`,done:"Done",pickQuest:"Pick a quest",untitled:"Untitled",sample:"[sample]",open:t=>'Open '+t,more:n=>'+ '+n+' more',allDone:"All done",empty:"Empty",showList:"Show as list",showPv:"Show previews",allArch:"All lists are archived.",noLists:"No lists yet.",tapNew:" Tap “New list” below.",pinned:"Pinned",allLists:"All lists",archN:n=>'Archive: '+n,snRestored:"List restored",snArchived:"List archived",snDeleted:"List deleted",snQuestDel:"Quest deleted",dlab:(d,m)=>m+' '+d,done30:n=>pl(n,QFS.en)+' completed in the last 30 days',xp30:"XP in 30 days",act30:"active days of 30",retro:"Last 30 days",chartAria:n=>'Quests completed per day over the last 30 days, '+n+' in total',todayL:"today",lg1:"normal",lg2:"hard",lg3:"bosses",histEmpty:"Your history will show up here — complete your first quest.",byRank:"By rank",byCat:"By category",allTime:"All time",doneAll:n=>pl(n,QFS.en)+' completed',xpEarned:"XP earned",bestStreak:"best streak, days",bossesDef:"bosses defeated",bestDay:(lab,n,x)=>`Best day this month: ${lab} — ${n} ${pl(n,QFS.en)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.en),markUndone:"Mark as not done",complete:"Complete",itemAria:"List item",rank:"Rank",del:"Delete",trackClear:"Track clear. All quests done.",emptyList:"Empty. Add your first quest.",doneN:n=>'Done: '+n,newLevel:n=>'Level '+n+'!',titleL:t=>'New title: '+t,st:{local:"Only on this device",saving:"Saving to the cloud…",synced:"Synced",offline:"Offline — will sync once you’re back online",error:"Sync error"},summary:(n,l,q)=>`${n} ${pl(n,['list','lists'])} · level ${l} · ${q} ${pl(q,QFS.en)}`,sync:"Sync",gacc:"Google account",signOut:"Sign out",signIn:"Sign in with Google",syncP:"Right now your lists live only on this device. Sign in with Google to keep them in the cloud and on all your devices.",langH:"Мова · Language",ranks:["Normal","Hard","Boss"],titles:["Rookie","Street racer","Night rider","Traffic menace","Untouchable","Drift master","King of the road","City legend","Most Wanted"],mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],cats:["Main quest","Shopping","Travel","Chores","Work","Sport","Study","Health","Movies & shows","Ideas"],coNew:"New changes from others",pinnedS:"Pinned to the top",unpinnedS:"Unpinned",coInvite:"Invite to co-op",coPlayers:"Co-op players",coNoSync:"Co-op works through the cloud, which isn’t set up here.",coNeedSign:"Co-op lists live in the cloud, so sign in with Google first.",coSignBtn:"Sign in with Google",coLive:"Everyone sees changes instantly. XP goes to whoever completes the quest first.",coInvP:t=>`Invite someone to “${t}” to add and complete quests together. Your other lists stay private.`,coRelinkQ:"Make a new link? The current one stops working, so anyone who hasn’t joined yet will need the new one.",coRelinkGo:"New link",cancel:"Cancel",coRelinkA:"Make a new link",coActiveN:n=>'Link active · '+n+' joined',coActive0:"Link active · nobody joined yet",coSend:"Send",coCopy:"Copy",coOffline:"No internet — co-op needs a connection.",coFull:n=>`Co-op is full (${n}/${n}). Remove someone to invite more.`,coBelongs:(t,o)=>`“${t}” belongs to ${o}. Everyone sees changes instantly, and XP goes to whoever completes the quest first.`,coPeople:"Players",coNameA:"Change your name in the profile",nmA:"Your name",nmEdit:"Change name",nmHint:"This is how other players see you in co-op lists",coYou:"(you)",coOwner:"owner",coPlayer:"player",coHere:"here now",coDone:"done",coRemoveA:n=>'Remove '+n,coRemove:"Remove",coRemoved:"Removed",coBlocked:"can’t join with the link",coAllow:"Allow",coFine:n=>`Anyone with the link who signs in with Google can join, up to ${n} players. People you remove can’t rejoin with it.`,coEnd:"End co-op",coEndSure:"Sure? Everyone else loses the list",coLeave:"Leave list",coLeaveSure:"Tap again to leave",coLeaveHint:"It disappears from your lists. You’ll need a new invite to come back.",coShareTxt:t=>`Let’s do “${t}” together in Quests Wanted`,coCopied:"Link copied",coRelinked:"New link ready",coRemovedN:n=>n+' removed',coAllowed:"They can join again",coEnded:"Co-op ended — the list is yours alone again",coErr:"That didn’t work. Try again.",coLeft:t=>`You left “${t}”`,coNameSaved:"Name saved",coIn:"You’re in!",joinOld:"This invite link<br>no longer works",joinFull:()=>'This co-op is full',joinBlocked:"You can’t join<br>this list",joinFullS:"CO-OP FULL",joinNoS:"NO ACCESS",joinDeadS:"LINK EXPIRED",joinOldP:"The owner made a new link. Ask them to send it again.",joinBlockedP:"The owner removed you from this list. Ask them if you think it’s a mistake.",joinFullP:"The list already has 10 players.",joinDeniedP:"The list may be full, or the owner removed you. Ask them.",joinStamp:"CO-OP INVITE",joinH:o=>`${o} invites you<br>to co-op`,joinH0:"You’re invited<br>to a co-op list",joinN:n=>n+' players',joinJust:o=>'Just '+o+' for now',joinP:"Add and complete quests together. XP goes to whoever completes them first.",joinSign:"Sign in with Google to join",notNow:"Not now",joinSignNote:"Co-op lists live in the cloud, so you need an account. Your own lists on this device stay as they are.",joinBtn:"Join",joinBusy:"Joining…",joinLoad:"Loading…",joinSlow:"Almost there…",retry:"Try again",goneRm:(o,t)=>`You were removed from “${t}”`,goneEnd:(o,t)=>`Co-op in “${t}” has ended`,keepCopy:"Keep a copy",invCard:"You’re invited to a co-op list",view:"View",copySfx:"(copy)",copyKept:"Copy saved to your lists",coNoPhoto:"Photos in co-op lists are coming later"},
+ uk:{setH:"Налаштування",statsH:"Статистика",langL:"Мова",instL:"Встановити на телефон",instS:"як звичайну апку, без браузера",howL:"Пройти туторіал ще раз",howS:"з самого початку",statsEmpty:"Виконай перший квест — тут з’явиться твоя статистика.",accOutT:"Гість",accOutS:"Лише на цьому пристрої",accWhy:"Після входу списки синхронізуються між твоїми пристроями. А ще їх можна вести разом із друзями в режимі co-op.",introT:"Списки звичайних справ як незвичайні квести",introP:"Виконуй справи — отримуй XP і качай рівень.",introP2:"Спершу пройди туторіал.",introTry:"Спробувати",introClean:"Почати з чистого",landDemo:{h:"Справи на тиждень",it:["Пробіжка 5 км","Здати квартальний звіт","Купити продукти"],r:[2,3,1]},lvK:"Новий рівень",bossK:"Бос",finK:"Навчання",finA:"Ти в",finB:"грі",finS:"Туторіал пройдено.<br>Тепер гра твоя.",finXp:"XP",finQ:"виконано",finL:"рівень",finGo:"Поооооїхали!",ok:"Зрозуміло",signT:"Збережи прогрес",signP:"Увійди через Google — списки будуть на всіх твоїх пристроях і не загубляться.",signGo:"Увійти",later:"Пізніше",demo:"Демо",dReset:"Новий користувач",dSign:"Увійти / вийти",dLang:"Мова",dNote:"Панель лише для прототипу",gin:"Увійти через Google",gout:"Вийти з акаунта",goutS:"Вийти",docTitle:"Quests Wanted",hudAria:"Профіль і налаштування",todayDone:"виконано сьогодні",bakLink:(n,t)=>n+' '+pl(n,['бекап','бекапи','бекапів'])+' · останній '+t,bakPick:"Обери бекап",bakSel:t=>'Обрано: '+t,smpT:"Це приклади",smpP:"Ми додали кілька списків, щоб показати, як усе працює. Повиконуй квести, позмінюй що хочеш — або почни з чистого аркуша.",smpClear:"Почати з нуля",smpKeep:"Гляну",smpAll:"Видалити всі приклади",smpGone:"Приклади видалено",sampleTag:"ПРИКЛАД",close:"Закрити",bakT:"Резервні копії",bakP:"Апка сама робить бекапи твоїх списків на цьому пристрої. Якщо щось зникло — віднови потрібний бекап.",bakNone:"Бекапів ще немає — перший з’явиться за кілька хвилин.",bakRestore:"Відновити",bakSure:"Точно?",bakDone:"Списки відновлено",bakInfo:(l,q)=>l+' '+pl(l,['список','списки','списків'])+' · '+q+' '+pl(q,['квест','квести','квестів']),infList:"Безмежний список",infHelp:"Для списків без кінця, як шопінг. Без смужки прогресу — лише скільки лишилось.",infAsk:t=>'Схоже, <b>«'+t+'»</b> не має кінця. Зробити його безмежним?',yes:"Так",no:"Ні",openA:n=>n+' '+pl(n,['відкритий квест','відкриті квести','відкритих квестів']),allClear:"Усе виконано",attPhoto:"Фото",attN:n=>'Фото · '+n,attOpen:"Переглянути вкладення",attAdd:"Додати фото",attAdded:"Картинку додано",attAddedN:n=>'+'+n+' картинки до квесту',attDel:"Картинку видалено",attLeft:n=>'Картинку видалено · лишилось '+n,attFail:"Не вдалося зберегти картинку",vClose:"Закрити",vDel:"Видалити",vPrev:"Попередня",vNext:"Наступна",vHint:"Свайп угору чи вниз — закрити",vHintN:", вбік — наступна",vQR:"Біле тло, щоб сканер зчитав код з першого разу",vLoad:"Завантажую з хмари…",vOff:"Картинка ще в хмарі — підключись до інтернету, щоб її відкрити",nitroTip0:"виконай квест — і запустиш серію днів",garH:"Гараж",garNote:"Нагороди відкриваються з рівнем і нітро-серією. Тапни варіант, щоб глянути.",garSlot:{chk:"Галочка",lvl:"Новий рівень",boss:"Бос"},garN:{chk:{sparks:"Іскри",nitro:"Нітро-слід",stamp:"Штамп DONE"},lvl:{1:"Тост",3:"Тихий",2:"Великий номер"},boss:{1:"Мигалки",3:"Кіно-смуги",2:"Шторки"}},garOn:"Встановлено",garLv:(n,m)=>`Рівень ${n} · зараз ${m}`,garSt:(n,m)=>`Серія ${n} днів · рекорд ${m}`,garNew:t=>"Відкрито в Гаражі: "+t,garQ:"Квест-бос",xpWhy:{fresh:"щойно створений",boss:"ліміт босів на сьогодні",cap:"двигун перегрівся до завтра"},nitroTipLit:n=>'серія '+T('days',n)+' · сьогодні вже заряджено',nitroTipWait:n=>'серія '+T('days',n)+' · виконай квест сьогодні, щоб не згоріла',nitroWait:"виконай квест сьогодні, щоб продовжити",nitro:"НІТРО!",nitroRun:n=>'серія '+T('days',n)+' поспіль',nitroMile:"НІТРО · СЕРІЯ",nitroMileB:n=>(T('days',n)+' поспіль').toUpperCase(),hintProf:"Тут твій <b>профіль</b>: прогрес, вхід через Google і мова",hintClose:"Закрити підказку",streakNow:"серія, днів поспіль",today:"Сьогодні",streak:"Серія",myLists:"Мої списки",instTxt:"Встанови Quests Wanted як застосунок — з іконкою і без браузера.",instBtn:"Встановити",homeNote:"Списки з позначкою [приклад] додано для старту — їх можна змінити чи видалити.",catAria:"Категорія списку",titlePh:"Назва списку",moreAria:"Дії зі списком",archive:"Архівувати",unarchive:"Повернути з архіву",delList:"Видалити список",inArchive:"Список в архіві",restore:"Повернути",newQuest:"Новий квест",profileTitle:"Профіль",newList:"Новий список",back:"Назад",cloudHas:"У хмарі вже є прогрес",chooseP:"Цей акаунт уже має збережені списки. Що робимо з прогресом на цьому пристрої?",merge:"Об’єднати (радимо)",mergeSub:"Списки з обох місць, досвід складеться.",takeCloud:"Взяти з хмари",takeCloudSub:"Дані з цього пристрою буде замінено.",keepLocal:"Залишити з цього пристрою",keepLocalSub:"Дані в хмарі буде замінено.",pinTop:"Закріпити нагорі",unpin:"Відкріпити",pinList:"Закріпити",unpinList:"Відкріпити",undo:"Скасувати",category:"Категорія",prev:"Попередня",next:"Наступна",select:"Обрати",bossWin:"Бос переможений",tapCont:"торкнись, щоб продовжити",days:n=>n+' '+pl(n,['день','дні','днів']),listsN:n=>'Списків: '+n,levelXp:(l,x)=>`Рівень ${l} · ${x} XP`,done:"Виконано",pickQuest:"Обери квест",untitled:"Без назви",sample:"[приклад]",open:t=>'Відкрити '+t,more:n=>'+ ще '+n,allDone:"Усе виконано",empty:"Порожньо",showList:"Показати списком",showPv:"Показати прев’ю",allArch:"Усі списки в архіві.",noLists:"Жодного списку.",tapNew:" Натисни «Новий список» унизу.",pinned:"Закріплені",allLists:"Усі списки",archN:n=>'Архів: '+n,snRestored:"Список повернуто",snArchived:"Список в архіві",snDeleted:"Список видалено",snQuestDel:"Квест видалено",dlab:(d,m)=>d+' '+m,done30:n=>pl(n,QFS.uk)+' виконано за останні 30 днів',xp30:"XP за 30 днів",act30:"активних днів із 30",retro:"Ретроспектива · 30 днів",chartAria:n=>'Виконані квести по днях за останні 30 днів, усього '+n,todayL:"сьогодні",lg1:"звичайні",lg2:"складні",lg3:"боси",histEmpty:"Тут з’явиться твоя історія — виконай перший квест.",byRank:"За рангом",byCat:"За категоріями",allTime:"За весь час",doneAll:n=>pl(n,QFS.uk)+' виконано',xpEarned:"XP зароблено",bestStreak:"найкраща серія, днів",bossesDef:"босів переможено",bestDay:(lab,n,x)=>`Найкращий день місяця: ${lab} — ${n} ${pl(n,QFS.uk)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.uk),markUndone:"Позначити невиконаним",complete:"Виконати",itemAria:"Пункт списку",rank:"Ранг",del:"Видалити",trackClear:"Траса чиста. Усі квести виконано.",emptyList:"Порожньо. Додай перший квест.",doneN:n=>'Виконано: '+n,newLevel:n=>'Новий рівень '+n,titleL:t=>'Звання: '+t,st:{local:"Лише на цьому пристрої",saving:"Зберігаю в хмару…",synced:"Синхронізовано",offline:"Офлайн — синхронізую, щойно з’явиться мережа",error:"Помилка синхронізації"},summary:(n,l,q)=>`${n} ${pl(n,['список','списки','списків'])} · рівень ${l} · ${q} ${pl(q,QFS.uk)}`,sync:"Синхронізація",gacc:"Google-акаунт",signOut:"Вийти з акаунта",signIn:"Увійти через Google",syncP:"Зараз списки зберігаються лише на цьому пристрої. Увійди через Google — і вони будуть у хмарі та на всіх твоїх пристроях.",langH:"Мова · Language",ranks:["Звичайний","Складний","Бос"],titles:["Початківець","Вуличний гонщик","Нічний їздець","Гроза трафіку","Неуловимий","Майстер дрифту","Король траси","Легенда міста","Most Wanted"],mon:["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"],cats:["Головний квест","Шопінг","Подорож","Хатні справи","Робота","Спорт","Навчання","Здоров’я","Кіно й серіали","Ідеї"],coNew:"Є нові зміни від інших",pinnedS:"Закріплено нагорі",unpinnedS:"Відкріплено",coInvite:"Запросити в co-op",coPlayers:"Co-op гравці",coNoSync:"Co-op працює через хмару, а її тут не налаштовано.",coNeedSign:"Co-op списки живуть у хмарі, тож спершу увійди через Google.",coSignBtn:"Увійти через Google",coLive:"Усі бачать зміни одразу. XP отримує той, хто виконав квест першим.",coInvP:t=>`Запроси когось у «${t}», щоб додавати й виконувати квести разом. Решта твоїх списків лишається приватною.`,coRelinkQ:"Зробити нове посилання? Поточне перестане працювати, тож тим, хто ще не приєднався, знадобиться нове.",coRelinkGo:"Нове посилання",cancel:"Скасувати",coRelinkA:"Зробити нове посилання",coActiveN:n=>'Посилання діє · приєдналось: '+n,coActive0:"Посилання діє · ще ніхто не приєднався",coSend:"Надіслати",coCopy:"Копіювати",coOffline:"Немає інтернету — для co-op потрібна мережа.",coFull:n=>`Co-op заповнено (${n}/${n}). Прибери когось, щоб запросити ще.`,coBelongs:(t,o)=>`Власник «${t}» — ${o}. Усі бачать зміни одразу, а XP отримує той, хто виконав квест першим.`,coPeople:"Гравці",coNameA:"Змінити ім’я в профілі",nmA:"Твоє ім’я",nmEdit:"Змінити ім’я",nmHint:"Так тебе бачать гравці в co-op списках",coYou:"(ти)",coOwner:"власник",coPlayer:"гравець",coHere:"зараз тут",coDone:"виконано",coRemoveA:n=>'Прибрати: '+n,coRemove:"Прибрати",coRemoved:"Прибрані",coBlocked:"не приєднається за посиланням",coAllow:"Дозволити",coFine:n=>`Хто має посилання й увійде через Google, може приєднатися — до ${n} гравців. Прибрані за цим посиланням не повернуться.`,coEnd:"Завершити co-op",coEndSure:"Точно? Інші втратять список",coLeave:"Вийти зі списку",coLeaveSure:"Натисни ще раз, щоб вийти",coLeaveHint:"Список зникне з твоїх. Повернутися можна лише за новим запрошенням.",coShareTxt:t=>`Го разом у «${t}» у Quests Wanted`,coCopied:"Посилання скопійовано",coRelinked:"Нове посилання готове",coRemovedN:n=>n+' — прибрано',coAllowed:"Знову може приєднатися",coEnded:"Co-op завершено — список знову лише твій",coErr:"Не вдалося. Спробуй ще раз.",coLeft:t=>`Ти більше не в «${t}»`,coNameSaved:"Ім’я збережено",coIn:"Ти в грі!",joinOld:"Це посилання<br>більше не діє",joinFull:()=>'Co-op уже заповнено',joinBlocked:"Приєднатися<br>не вийде",joinFullS:"CO-OP FULL",joinNoS:"NO ACCESS",joinDeadS:"LINK EXPIRED",joinOldP:"Власник зробив нове посилання. Попроси надіслати його ще раз.",joinBlockedP:"Власник прибрав тебе з цього списку. Якщо це помилка — напиши йому.",joinFullP:"У списку вже 10 гравців.",joinDeniedP:"Можливо, список уже заповнено або власник тебе прибрав. Напиши йому.",joinStamp:"CO-OP INVITE",joinH:o=>`${o} кличе тебе<br>у co-op`,joinH0:"Тебе запросили<br>у co-op список",joinN:n=>'Гравців: '+n,joinJust:o=>'Поки лише '+o,joinP:"Додавайте й виконуйте квести разом. XP отримує той, хто виконав першим.",joinSign:"Увійти через Google і приєднатися",notNow:"Не зараз",joinSignNote:"Co-op списки живуть у хмарі, тож потрібен акаунт. Твої списки на цьому пристрої лишаться як є.",joinBtn:"Приєднатися",joinBusy:"Приєднуємось…",joinLoad:"Завантаження…",joinSlow:"Ще трохи…",retry:"Ще раз",goneRm:(o,t)=>`Тебе прибрано з «${t}»`,goneEnd:(o,t)=>`Co-op у «${t}» завершено`,keepCopy:"Зберегти копію",invCard:"Тебе запросили в co-op список",view:"Глянути",copySfx:"(копія)",copyKept:"Копію збережено в твоїх списках",coNoPhoto:"Фото в co-op списках — згодом"},
+ en:{setH:"Settings",statsH:"Stats",langL:"Language",instL:"Install on your phone",instS:"like a normal app, no browser",howL:"Run the tutorial again",howS:"from the very start",statsEmpty:"Complete your first quest — your stats will show up here.",accOutT:"Guest",accOutS:"Only on this device",accWhy:"Once you sign in, lists are synced across your devices. You can also run them in co-op mode with friends.",introT:"Ordinary to-dos as extraordinary quests",introP:"Tick off tasks, earn XP and level up.",introP2:"Start with the tutorial.",introTry:"Try it",introClean:"Start empty",landDemo:{h:"This week",it:["Run 5 km","File the quarterly report","Buy groceries"],r:[2,3,1]},lvK:"Level up",bossK:"Boss",finK:"Training",finA:"You’re",finB:"in",finS:"Tutorial complete.<br>Now it’s your game.",finXp:"XP",finQ:"done",finL:"level",finGo:"Let’s gooo!",ok:"Got it",signT:"Save your progress",signP:"Sign in with Google — your lists will be on all your devices and never get lost.",signGo:"Sign in",later:"Later",demo:"Demo",dReset:"New user",dSign:"Sign in / out",dLang:"Language",dNote:"Prototype-only panel",gin:"Sign in with Google",gout:"Sign out",goutS:"Sign out",docTitle:"Quests Wanted",hudAria:"Profile & settings",todayDone:"done today",bakLink:(n,t)=>n+(n===1?' snapshot':' snapshots')+' · latest '+t,bakPick:"Pick a snapshot",bakSel:t=>'Selected: '+t,smpT:"These are examples",smpP:"We added a few lists to show how everything works. Complete some quests, change anything — or start from a clean slate.",smpClear:"Start fresh",smpKeep:"Look around",smpAll:"Delete all examples",smpGone:"Examples deleted",sampleTag:"EXAMPLE",close:"Close",bakT:"Backups",bakP:"The app keeps snapshots of your lists on this device. If something disappeared, restore a snapshot.",bakNone:"No snapshots yet — the first one appears in a few minutes.",bakRestore:"Restore",bakSure:"Sure?",bakDone:"Lists restored",bakInfo:(l,q)=>l+(l===1?' list':' lists')+' · '+q+(q===1?' quest':' quests'),infList:"Endless list",infHelp:"For lists that never end, like shopping. No progress bar — just what’s left.",infAsk:t=>'Looks like <b>“'+t+'”</b> never ends. Make it endless?',yes:"Yes",no:"No",openA:n=>n+(n===1?' open quest':' open quests'),allClear:"All done",attPhoto:"Photo",attN:n=>'Photos · '+n,attOpen:"View attachment",attAdd:"Add photo",attAdded:"Image added",attAddedN:n=>'+'+n+' images added',attDel:"Image deleted",attLeft:n=>'Image deleted · '+n+' left',attFail:"Couldn’t save the image",vClose:"Close",vDel:"Delete",vPrev:"Previous",vNext:"Next",vHint:"Swipe up or down to close",vHintN:", sideways for next",vQR:"White background so scanners read it first time",vLoad:"Loading from the cloud…",vOff:"This image is still in the cloud — go online to open it",nitroTip0:"finish a quest to start a streak",garH:"Garage",garNote:"Rewards unlock with your level and nitro streak. Tap an option to preview it.",garSlot:{chk:"Checkmark",lvl:"Level up",boss:"Boss"},garN:{chk:{sparks:"Sparks",nitro:"Nitro trail",stamp:"DONE stamp"},lvl:{1:"Toast",3:"Quiet",2:"Big number"},boss:{1:"Sirens",3:"Cinema bars",2:"Shutters"}},garOn:"Equipped",garLv:(n,m)=>`Level ${n} · now ${m}`,garSt:(n,m)=>`${n}-day streak · best ${m}`,garNew:t=>"Unlocked in the Garage: "+t,garQ:"Boss quest",xpWhy:{fresh:"just created",boss:"boss limit for today",cap:"engine overheated till tomorrow"},nitroTipLit:n=>T('days',n)+' streak · charged today',nitroTipWait:n=>T('days',n)+' streak · finish a quest today to keep it',nitroWait:"finish a quest today to keep it going",nitro:"NITRO!",nitroRun:n=>T('days',n)+' in a row',nitroMile:"NITRO · STREAK",nitroMileB:n=>(T('days',n)+' in a row').toUpperCase(),hintProf:"Your <b>profile</b> is here: progress, Google sign-in and language",hintClose:"Close hint",streakNow:"streak, days in a row",today:"Today",streak:"Streak",myLists:"My lists",instTxt:"Install Quests Wanted as an app — with its own icon and no browser bar.",instBtn:"Install",homeNote:"Lists marked [sample] are here to get you started — edit or delete them.",catAria:"List category",titlePh:"List name",moreAria:"List actions",archive:"Archive",unarchive:"Restore from archive",delList:"Delete list",inArchive:"This list is archived",restore:"Restore",newQuest:"New quest",profileTitle:"Profile",newList:"New list",back:"Back",cloudHas:"Progress already in the cloud",chooseP:"This account already has saved lists. What should happen to the progress on this device?",merge:"Merge (recommended)",mergeSub:"Lists from both places; XP adds up.",takeCloud:"Use the cloud",takeCloudSub:"Data on this device will be replaced.",keepLocal:"Keep this device",keepLocalSub:"Data in the cloud will be replaced.",pinTop:"Pin to top",unpin:"Unpin",pinList:"Pin",unpinList:"Unpin",undo:"Undo",category:"Category",prev:"Previous",next:"Next",select:"Select",bossWin:"Boss defeated",tapCont:"tap to continue",days:n=>n+' '+pl(n,['day','days']),listsN:n=>'Lists: '+n,levelXp:(l,x)=>`Level ${l} · ${x} XP`,done:"Done",pickQuest:"Pick a quest",untitled:"Untitled",sample:"[sample]",open:t=>'Open '+t,more:n=>'+ '+n+' more',allDone:"All done",empty:"Empty",showList:"Show as list",showPv:"Show previews",allArch:"All lists are archived.",noLists:"No lists yet.",tapNew:" Tap “New list” below.",pinned:"Pinned",allLists:"All lists",archN:n=>'Archive: '+n,snRestored:"List restored",snArchived:"List archived",snDeleted:"List deleted",snQuestDel:"Quest deleted",dlab:(d,m)=>m+' '+d,done30:n=>pl(n,QFS.en)+' completed in the last 30 days',xp30:"XP in 30 days",act30:"active days of 30",retro:"Last 30 days",chartAria:n=>'Quests completed per day over the last 30 days, '+n+' in total',todayL:"today",lg1:"normal",lg2:"hard",lg3:"bosses",histEmpty:"Your history will show up here — complete your first quest.",byRank:"By rank",byCat:"By category",allTime:"All time",doneAll:n=>pl(n,QFS.en)+' completed',xpEarned:"XP earned",bestStreak:"best streak, days",bossesDef:"bosses defeated",bestDay:(lab,n,x)=>`Best day this month: ${lab} — ${n} ${pl(n,QFS.en)}, +${x} XP.`,quests:n=>n+' '+pl(n,QFS.en),markUndone:"Mark as not done",complete:"Complete",itemAria:"List item",rank:"Rank",del:"Delete",trackClear:"Track clear. All quests done.",emptyList:"Empty. Add your first quest.",doneN:n=>'Done: '+n,newLevel:n=>'Level '+n+'!',titleL:t=>'New title: '+t,st:{local:"Only on this device",saving:"Saving to the cloud…",synced:"Synced",offline:"Offline — will sync once you’re back online",error:"Sync error"},summary:(n,l,q)=>`${n} ${pl(n,['list','lists'])} · level ${l} · ${q} ${pl(q,QFS.en)}`,sync:"Sync",gacc:"Google account",signOut:"Sign out",signIn:"Sign in with Google",syncP:"Right now your lists live only on this device. Sign in with Google to keep them in the cloud and on all your devices.",langH:"Мова · Language",ranks:["Normal","Hard","Boss"],titles:["Rookie","Street racer","Night rider","Traffic menace","Untouchable","Drift master","King of the road","City legend","Most Wanted"],mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],cats:["Main quest","Shopping","Travel","Chores","Work","Sport","Study","Health","Movies & shows","Ideas"],coNew:"New changes from others",pinnedS:"Pinned to the top",unpinnedS:"Unpinned",coInvite:"Invite to co-op",coPlayers:"Co-op players",coNoSync:"Co-op works through the cloud, which isn’t set up here.",coNeedSign:"Co-op lists live in the cloud, so sign in with Google first.",coSignBtn:"Sign in with Google",coLive:"Everyone sees changes instantly. XP goes to whoever completes the quest first.",coInvP:t=>`Invite someone to “${t}” to add and complete quests together. Your other lists stay private.`,coRelinkQ:"Make a new link? The current one stops working, so anyone who hasn’t joined yet will need the new one.",coRelinkGo:"New link",cancel:"Cancel",coRelinkA:"Make a new link",coActiveN:n=>'Link active · '+n+' joined',coActive0:"Link active · nobody joined yet",coSend:"Send",coCopy:"Copy",coOffline:"No internet — co-op needs a connection.",coFull:n=>`Co-op is full (${n}/${n}). Remove someone to invite more.`,coBelongs:(t,o)=>`“${t}” belongs to ${o}. Everyone sees changes instantly, and XP goes to whoever completes the quest first.`,coPeople:"Players",coNameA:"Change your name in the profile",nmA:"Your name",nmEdit:"Change name",nmHint:"This is how other players see you in co-op lists",coYou:"(you)",coOwner:"owner",coPlayer:"player",coHere:"here now",coDone:"done",coRemoveA:n=>'Remove '+n,coRemove:"Remove",coRemoved:"Removed",coBlocked:"can’t join with the link",coAllow:"Allow",coFine:n=>`Anyone with the link who signs in with Google can join, up to ${n} players. People you remove can’t rejoin with it.`,coEnd:"End co-op",coEndSure:"Sure? Everyone else loses the list",coLeave:"Leave list",coLeaveSure:"Tap again to leave",coLeaveHint:"It disappears from your lists. You’ll need a new invite to come back.",coShareTxt:t=>`Let’s do “${t}” together in Quests Wanted`,coCopied:"Link copied",coRelinked:"New link ready",coRemovedN:n=>n+' removed',coAllowed:"They can join again",coEnded:"Co-op ended — the list is yours alone again",coErr:"That didn’t work. Try again.",coLeft:t=>`You left “${t}”`,coNameSaved:"Name saved",coIn:"You’re in!",joinOld:"This invite link<br>no longer works",joinFull:()=>'This co-op is full',joinBlocked:"You can’t join<br>this list",joinFullS:"CO-OP FULL",joinNoS:"NO ACCESS",joinDeadS:"LINK EXPIRED",joinOldP:"The owner made a new link. Ask them to send it again.",joinBlockedP:"The owner removed you from this list. Ask them if you think it’s a mistake.",joinFullP:"The list already has 10 players.",joinDeniedP:"The list may be full, or the owner removed you. Ask them.",joinStamp:"CO-OP INVITE",joinH:o=>`${o} invites you<br>to co-op`,joinH0:"You’re invited<br>to a co-op list",joinN:n=>n+' players',joinJust:o=>'Just '+o+' for now',joinP:"Add and complete quests together. XP goes to whoever completes them first.",joinSign:"Sign in with Google to join",notNow:"Not now",joinSignNote:"Co-op lists live in the cloud, so you need an account. Your own lists on this device stay as they are.",joinBtn:"Join",joinBusy:"Joining…",joinLoad:"Loading…",joinSlow:"Almost there…",retry:"Try again",goneRm:(o,t)=>`You were removed from “${t}”`,goneEnd:(o,t)=>`Co-op in “${t}” has ended`,keepCopy:"Keep a copy",invCard:"You’re invited to a co-op list",view:"View",copySfx:"(copy)",copyKept:"Copy saved to your lists",coNoPhoto:"Photos in co-op lists are coming later"},
 };
 const T=(k,...a)=>{const v=DICT[LANG][k];return typeof v==='function'?v(...a):v};
 let RN,TITLES,MON,QF;
@@ -1831,8 +1850,12 @@ if(!S||!Array.isArray(S.lists)){
 }
 if(!Array.isArray(S.log)){S.log=[];S.lists.forEach(l=>l.items.forEach(i=>{if(i.done&&i.day)S.log.push({id:i.id,lid:l.id,d:i.day,r:i.r,c:l.cat})}))}
 let lastStored=null;
-const store=()=>{try{lastStored=JSON.stringify(S);localStorage.setItem('quests-v2',lastStored)}catch(e){}};
-const save=(touch=true)=>{S.mod=Date.now();if(touch&&view==='list'){const L=curL();if(L)L.upd=S.mod}store();window.QuestSync&&QuestSync.push()};
+/* Поки йде туторіал (TUT), S — навчальний стан лише в пам'яті, а справжній лежить у TREAL.
+   Усе, що працює зі справжніми списками не з екрана (синхронізація, co-op, інші вікна, знімки, фото), іде через tReal */
+let TUT=null,TREAL=null,TSW=false;
+const tReal=fn=>(...a)=>{if(!TUT)return fn(...a);const t=S,u=TUT;S=TREAL;TUT=null;TSW=true;try{return fn(...a)}finally{TREAL=S;S=t;TUT=u;TSW=false}};
+const store=()=>{if(TUT)return;try{lastStored=JSON.stringify(S);localStorage.setItem('quests-v2',lastStored)}catch(e){}};
+const save=(touch=true)=>{if(TUT)return;S.mod=Date.now();if(touch&&view==='list'){const L=curL();if(L)L.upd=S.mod}store();window.QuestSync&&QuestSync.push()};
 let view='home', cur=null, active=null, undoFn=null, snT, lvT, bossT, pushed=false;
 const curL=()=>S.lists.find(l=>l.id===cur);
 const items=()=>curL()?.items||[];
@@ -1842,7 +1865,7 @@ function lv(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,rest:xp,n:ne
 function streak(){const set=new Set(S.days);let d=new Date(),n=0;if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 const plural=n=>T('days',n);
 const title=l=>TITLES[Math.min(l-1,TITLES.length-1)];
-function hud(){
+function hud(){if(TSW)return;
   const {l,rest,n}=lv(S.xp),st=streak();
   $('lvl').textContent=l;$('seg').firstChild.style.width=(rest/n*100)+'%';
   $('xpTxt').innerHTML=rest+'<s>/'+n+'</s>';
@@ -1997,7 +2020,7 @@ $('cMenu').onclick=e=>{
 try{history.scrollRestoration='manual'}catch(e){}
 const SCR=(()=>{try{const o=JSON.parse(localStorage.getItem('quests-scroll'));if(o&&Date.now()-o.t<30*60e3)return o}catch(e){}return {s:{},v:''}})();
 let scrT=0;
-function saveScroll(){SCR.s[viewKey()]=Math.round(scrollY);SCR.t=Date.now();SCR.v=viewKey();try{localStorage.setItem('quests-scroll',JSON.stringify(SCR))}catch(e){}}
+function saveScroll(){if(TUT)return;SCR.s[viewKey()]=Math.round(scrollY);SCR.t=Date.now();SCR.v=viewKey();try{localStorage.setItem('quests-scroll',JSON.stringify(SCR))}catch(e){}}
 addEventListener('scroll',()=>{if(document.hidden||Date.now()<holdUntil)return;clearTimeout(scrT);scrT=setTimeout(saveScroll,120)},{passive:true});
 // перехід в іншу апку: запам'ятовуємо місце. Якщо курсор у полі — клавіатуру не чіпаємо,
 // Android сам тримає рядок з курсором над клавіатурою; інакше повертаємо список рівно туди ж
@@ -2065,7 +2088,7 @@ function goBack(){
   if(depth()>0){const was=viewKey();try{history.back()}catch(e){}setTimeout(()=>{if(viewKey()===was)homeNow()},300)}
   else homeNow();
 }
-const onNav=()=>{if(inviteFromHash())return;const h=location.hash.slice(1);if(h!==viewKey())route(h,'fromL')};
+const onNav=()=>{if(TUT&&!/^#j-/.test(location.hash)){tBack();return}if(inviteFromHash())return;const h=location.hash.slice(1);if(h!==viewKey())route(h,'fromL')};
 addEventListener('popstate',onNav);addEventListener('hashchange',onNav);
 $('hud').onclick=e=>{if(e.target.closest('.phint .px')){e.stopPropagation();hideHint();return}if(e.target.closest('#htk')){hideHint();buzz(8);if(!(view==='garage'&&GV==='m'))openView('tokens','fromR');return}hideHint();if(view!=='profile')openView('profile','fromR')};
 // миттєвий відгук на дотик: клас ставимо одразу на pointerdown, не чекаючи :active
@@ -2102,7 +2125,7 @@ $('dockBtn').onclick=()=>{if(view!=='home')goBack();else newList()};
 function newList(){
   const l={id:uid(),title:'',cat:'main',pinned:false,open:true,created:Date.now(),items:[]};
   S.lists.push(l);save();openList(l.id,'fromR');
-  lsSet(OK.mine,'1');coachOff();setTimeout(()=>$('title').focus(),320);
+  lsSet(OK.mine,'1');setTimeout(()=>$('title').focus(),320);
 }
 
 /* ---- шапка списку ---- */
@@ -2315,7 +2338,7 @@ const ATT=(()=>{
     async restore(r){setTombs(tombs().filter(x=>x!==r.id));r.up=false;await tx('readwrite',st=>st.put(r));put({id:r.id,qr:!!r.qr,at:r.at},r.item);upload(r)},
     async sweep(){ // картинки квестів, яких уже немає (лише коли списки точно звірені з хмарою)
       if(window.QuestSync&&QuestSync.attReady&&!QuestSync.attReady())return;
-      const live=new Set();S.lists.forEach(l=>l.items.forEach(i=>live.add(key(i.id))));
+      const live=new Set();(TREAL||S).lists.forEach(l=>l.items.forEach(i=>live.add(key(i.id))));
       for(const [k,a] of [...idx])if(!live.has(k))for(const m of [...a])await A.del(m.id).catch(()=>{})},
     /* для sync.js */
     async pending(){let all=[];try{all=await tx('readonly',st=>st.getAll())||[]}catch(e){}return {put:all.filter(r=>!r.up),del:tombs()}},
@@ -2506,7 +2529,7 @@ function floatTxt(el,txt,big){const r=el.getBoundingClientRect(),f=document.crea
 // при наступному показі програв би її знову
 function replay(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);
   const f=e=>{if(e.target!==el)return;el.classList.remove(c);el.removeEventListener('animationend',f)};el.addEventListener('animationend',f)}
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function buzz(p){if(TUT&&TUT.mute)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function collapse(li,done){const h=li.offsetHeight;li.animate([{height:h+'px',opacity:getComputedStyle(li).opacity},{height:'0px',opacity:0}],{duration:220,easing:'ease-in'}).onfinish=done}
 function showSnack(t,fn){$('snackT').textContent=t;undoFn=fn;$('undo').hidden=!fn;$('snack').classList.add('show');clearTimeout(snT);snT=setTimeout(()=>{$('snack').classList.remove('show');undoFn=null},4000)}
 $('undo').onclick=()=>{const f=undoFn;undoFn=null;$('snack').classList.remove('show');f&&f()};
@@ -2615,7 +2638,7 @@ function complete(it,li){
   U.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('tx')){const li=e.target.closest('.it');if(li){li.classList.remove('ed');syncLink(li)}}});
   // фінал онбордингу: перший доданий квест у власному (не прикладовому) списку
   U.addEventListener('focusout',e=>{if(!e.target.classList||!e.target.classList.contains('tx'))return;const it=item(e.target),L=curL();
-    if(it&&it.t.trim()&&L&&!L.sample&&lsGet(OK.mine)&&!lsGet(OK.fin)){lsSet(OK.fin,'1');coachOff();setTimeout(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();finale()},600)}});
+    if(it&&it.t.trim()&&L&&!L.sample&&lsGet(OK.mine)&&!lsGet(OK.fin)){lsSet(OK.fin,'1');setTimeout(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();finale()},600)}});
   U.addEventListener('focusin',e=>{const it=item(e.target);if(!it)return;
     if(Date.now()-ptrAt<1000){const t=e.target,id=it.id;setTimeout(()=>{if(document.activeElement===t)setActive(id)},0)}else setActive(it.id)});
   U.addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
@@ -2639,7 +2662,7 @@ function complete(it,li){
       if(!it.done)complete(it,li);
       else{const L=curL();it.done=false;delete it.dt;delete HOLD[it.id];if(L&&(L.coop||it.paid)){delete it.dn}else{let back=XP[it.r];for(let k=S.log.length-1;k>=0;k--)if(S.log[k].id===it.id){back=ex(S.log[k]);S.log.splice(k,1);break}S.xp=Math.max(0,S.xp-back);if(it.day&&!S.log.some(e=>e.d===it.day)){const k=S.days.indexOf(it.day);if(k>=0)S.days.splice(k,1)}hud()}delete it.day;save();buzz(8);collapse(li,()=>render(it.id))}
     }else if(e.target.closest('.rk')){
-      it.r=it.r%3+1;save();if(lsGet(OK.check)&&!lsGet(OK.rank)){lsSet(OK.rank,'1');clearTimeout(rkT);rkT=setTimeout(()=>{const a=document.activeElement;if(TOUCH&&view==='list'&&!lsGet(OK.photo)){if(a&&a.classList.contains('tx'))a.blur();setActive(null)}coach()},1000)}const b=e.target.closest('.rk');b.className='tb rk chev r'+it.r;b.setAttribute('aria-label',T('rank')+': '+RN[it.r]+', +'+XP[it.r]+' XP');
+      it.r=it.r%3+1;save();const b=e.target.closest('.rk');b.className='tb rk chev r'+it.r;b.setAttribute('aria-label',T('rank')+': '+RN[it.r]+', +'+XP[it.r]+' XP');
       li.querySelector('.mark')?.remove();li.querySelector('.tools').insertAdjacentHTML('beforebegin',markHTML(it));
       replay(b,'pop');floatTxt(b,RN[it.r]+' · '+XP[it.r]+' XP');buzz(8);ctx();
     }else if(e.target.closest('.x')){
@@ -2700,7 +2723,7 @@ function complete(it,li){
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.it')&&!e.target.closest('.dock'))setActive(null)});
 
 /* ---- свайп квесту вліво (палець): під ним кнопка «Фото», і це єдиний стан ---- */
-let rkT=0;let SW=null,SWo=null,swJust=0;const SWR=88;
+let SW=null,SWo=null,swJust=0;const SWR=88;
 function swClose(){if(!SWo)return;const li=SWo;SWo=null;li.querySelector('.slide').style.transform='';setTimeout(()=>{if(SWo!==li)li.classList.remove('sw')},260)}
 [$('act'),$('done')].forEach(U=>U.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||view!=='list')return;const li=e.target.closest('.it');if(!li||e.target.closest('.under,.cb'))return;
@@ -2710,15 +2733,14 @@ function swClose(){if(!SWo)return;const li=SWo;SWo=null;li.querySelector('.slide
 }));
 addEventListener('pointermove',e=>{
   if(!SW||D)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
-  if(SW.lock==null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;SW.lock=dx<0||SW.base?(Math.abs(dx)>Math.abs(dy)*1.2?'x':'y'):'y';if(SW.lock==='x'){peekOff();pressCancel();SW.li.classList.add('sw','swd')}else{SW=null;return}}
+  if(SW.lock==null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;SW.lock=dx<0||SW.base?(Math.abs(dx)>Math.abs(dy)*1.2?'x':'y'):'y';if(SW.lock==='x'){pressCancel();SW.li.classList.add('sw','swd')}else{SW=null;return}}
   const t=Math.max(-SWR,Math.min(0,SW.base+dx));SW.li.querySelector('.slide').style.transform=`translateX(${t}px)`;
 },{passive:true});
 /* туторіал: свайп удався — крок «фото» пройдено */
-const swSeen=()=>{if(lsGet(OK.rank)&&!lsGet(OK.photo)){lsSet(OK.photo,'1');coachOff();setTimeout(coach,1600)}};
 const swEnd=e=>{
   if(!SW)return;const g=SW;SW=null;if(g.lock!=='x')return;g.li.classList.remove('swd');swJust=Date.now();
   const t=Math.min(0,g.base+(e.clientX-g.x)),sl=g.li.querySelector('.slide');
-  if(-t>SWR/2&&e.type==='pointerup'){sl.style.transform=`translateX(${-SWR}px)`;SWo=g.li;swSeen()}else{SWo=g.li;swClose();coachSoon()}
+  if(-t>SWR/2&&e.type==='pointerup'){sl.style.transform=`translateX(${-SWR}px)`;SWo=g.li}else{SWo=g.li;swClose();coachSoon()}
 };
 addEventListener('pointerup',swEnd);addEventListener('pointercancel',swEnd);
 addEventListener('scroll',()=>{if(SWo&&!SW)swClose()},{passive:true});
@@ -2850,8 +2872,8 @@ function pnDone(ok){const i=$('pName');if(!i||!pnEdit)return;pnEdit=false;if(ok)
 $('syncBox').addEventListener('focusout',e=>{if(e.target.id==='pName'&&!pnSkip)pnDone(true)});
 $('syncBox').addEventListener('keydown',e=>{if(e.target.id!=='pName')return;
   if(e.key==='Enter'){e.preventDefault();pnDone(true)}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pnDone(false)}});
-$('syncBox').onclick=e=>{if(e.target.closest('#pNameB')){nameEdit();return}if(e.target.closest('#gIn')){lsSet(OK.psign,'1');coachOff();QuestSync&&QuestSync.login()}if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};$('outBox').onclick=e=>{if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
-function refresh(quiet){
+$('syncBox').onclick=e=>{if(e.target.closest('#pNameB')){nameEdit();return}if(e.target.closest('#gIn')){QuestSync&&QuestSync.login()}if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};$('outBox').onclick=e=>{if(e.target.closest('#gOut'))QuestSync&&QuestSync.logout()};
+function refresh(quiet){if(TSW)return;
   closeCM();const y0=scrollY;requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>2)scrollTo(0,y0)}); // оновлення з хмари не повинне стрибати на початок
   if(view==='list'){const l=curL();if(!l){route('');return}if(document.activeElement!==$('title'))$('title').value=l.title;headL();render();fit($('title'))}
   else if(view==='profile'){hud();ctx();renderProfile();renderSync()}
@@ -2861,7 +2883,7 @@ function refresh(quiet){
   // (знімати клас потім не можна — анімація тоді стартує заново)
   if(quiet)document.querySelectorAll('.lc,.pvcol>*,.it.in').forEach(e=>e.classList.add('still'))
 }
-function choose(loc,rem){
+function choose(loc,rem){if(TUT)tEnd();
   return new Promise(res=>{
     $('chCloud').textContent=summary(rem);$('chLocal').textContent=summary(loc);$('choose').classList.add('show');
     $('choose').onclick=e=>{const b=e.target.closest('.chb');if(!b)return;$('choose').classList.remove('show');buzz(10);res(b.dataset.c)};
@@ -2870,7 +2892,7 @@ function choose(loc,rem){
 /* апка відкрита в кількох вікнах на одному пристрої (вкладка + встановлена апка): усі вони ділять одне сховище,
    тож беремо зміни сусіда звідти. У хмару пише лише одне вікно-«ведучий» (див. sync.js) */
 let otherV=null,otherBase=null;
-function takeOther(){
+function takeOther(){if(TUT)return tReal(takeOther)();
   if(otherV==null||QuestApp.busy())return;const v=otherV;otherV=null;let ns;try{ns=JSON.parse(v)}catch(e){return}
   if(otherBase&&lastStored!==otherBase&&window.__merge3){try{ns=window.__merge3(JSON.parse(otherBase),S,ns)}catch(e){}} // поки друкував тут — злити
   otherBase=null;ns.log=ns.log||[];ns.days=ns.days||[];ns.lists=coPurge(ns.lists);S=ns;
@@ -2882,7 +2904,7 @@ setInterval(takeOther,700);
 /* ---- резервні знімки на цьому пристрої (останні 15) ---- */
 const BAK='quests-bak';
 const baks=()=>{try{return JSON.parse(localStorage.getItem(BAK))||[]}catch(e){return []}};
-function snapshot(force){
+function snapshot(force){if(TUT)return tReal(snapshot)(force);
   try{const a=baks(),v=JSON.stringify(S),last=a[0];
     if(last&&last.s===v)return;
     if(!force&&last&&Date.now()-last.at<10*60e3)return;
@@ -2973,7 +2995,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventL
    Список, яким поділились, лежить у S.lists з полем coop (id спільного документа). У особисту синхронізацію
    він не потрапляє — його синхронізує окремо sync.js (QuestSync.coop). Тут — уся видима частина. */
 const COLS=['#ffb02e','#ff6ad5','#a6ff4d','#a98bff','#ff6b6b','#4dffc3','#e8e6dc','#5cc8ff','#ffd23f','#ff9a5a'],CO_MAX=10;
-const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsJset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsJset=(k,v)=>{if(TUT&&k!==LASTU)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CO=lsJ('quests-co',{}),PRES={},UNREAD=lsJ('quests-unread',{}),HOLD={},FRESH={},holdT=null,coSure=null,coSureAt=0,coNew=null,coCW=null,joinCW=null,JOIN=null,coWait=null;
 const coSave=()=>lsJset('quests-co',CO);
 const myId=()=>(SY.user&&SY.user.id)||null;
@@ -3060,7 +3082,7 @@ const coopBridge={
 function coRemember(){const o=lsJ('quests-co-last',{});for(const lid in CO){const m=CO[lid],p=coPlayers(m).find(x=>x.own);if(p)o[lid]={on:p.n}}lsJset('quests-co-last',o)}
 
 let coRT=null;
-function coRefresh(now){clearTimeout(coRT);coRT=setTimeout(()=>{coRemember();
+function coRefresh(now){clearTimeout(coRT);coRT=setTimeout(()=>{if(TUT)return;coRemember();
   if($('coopSheet').classList.contains('show'))coSheet();
   if(view==='home')renderHome();
   else if(view==='list'){const l=curL();if(!l)return;if(document.activeElement!==$('title')&&$('title').value!==l.title){$('title').value=l.title;fit($('title'));hudTitle()}render();headL()}
@@ -3068,7 +3090,7 @@ function coRefresh(now){clearTimeout(coRT);coRT=setTimeout(()=>{coRemember();
 
 /* тост у футері: хто що зробив */
 let coTT=null;
-function coToast(h){const c=$('ctx');c.innerHTML=h;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');c.dataset.co=1;
+function coToast(h){if(TUT||TSW)return;const c=$('ctx');c.innerHTML=h;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');c.dataset.co=1;
   $('coLive').textContent=c.textContent;clearTimeout(coTT);coTT=setTimeout(()=>{delete c.dataset.co;c.classList.remove('pop');ctx()},2800)}
 
 /* чуже «виконано» лишається на місці, поки ти 3 с не торкаєшся списку — рядки не стрибають під пальцем */
@@ -3174,7 +3196,7 @@ async function joinLoad(){if(!JOIN)return;const me=myId();
 async function joinGo(){if(!JOIN)return;JOIN.st='busy';joinRender();
   try{const lid=await QC().join(JOIN.code);coWait=lid;if(coL(lid))joinLanded(lid);else setTimeout(()=>{if(coWait===lid&&JOIN){JOIN.st='slow';joinRender()}},8000)}
   catch(x){if(!JOIN)return;JOIN.st=x&&['old','full','blocked','denied'].includes(x.code)?x.code:navigator.onLine?'err':'offline';joinRender()}}
-function joinLanded(lid){if(coWait!==lid)return;const l=coL(lid);if(!l)return;coWait=null;try{localStorage.removeItem(INVK)}catch(e){}
+function joinLanded(lid){if(TUT||TSW||coWait!==lid)return;const l=coL(lid);if(!l)return;coWait=null;try{localStorage.removeItem(INVK)}catch(e){}
   const was=JOIN;joinClose();openList(l.id,'fromR');coToast(T('coIn'));buzz([10,40,10]);sparks(innerWidth/2,innerHeight/3,24,90,['#a98bff','#ffb02e','#fff3c4'])}
 function joinClose(later){$('joinOv').classList.remove('show');if(joinCW){const c=joinCW;joinCW=null;try{c.destroy()}catch(e){}}
   if(later&&JOIN&&!['old','full','blocked','denied'].includes(JOIN.st)){/* «Не зараз» — картка лишається на головній */}else{try{localStorage.removeItem(INVK)}catch(e){}}
@@ -3196,7 +3218,7 @@ function joinRender(){if(!JOIN)return;const J=JOIN,v=J.v,st=J.st;let h='';
 $('joinOv').addEventListener('click',e=>{const g=s=>e.target.closest(s);
   if(g('#jGo'))joinGo();else if(g('#jSign')){JOIN.auto=true;QuestSync.login()}else if(g('#jLater'))joinClose(true);else if(g('#jOk'))joinClose();else if(g('#jRetry'))joinLoad()});
 addEventListener('online',()=>{if(JOIN&&(JOIN.st==='offline'||JOIN.st==='err'))joinLoad()});
-function inviteFromHash(){const m=/^#j-([A-Za-z0-9]{6})$/.exec(location.hash);if(!m)return false;
+function inviteFromHash(){const m=/^#j-([A-Za-z0-9]{6})$/.exec(location.hash);if(!m)return false;if(TUT)tEnd();
   try{history.replaceState({qw:0},'',homeURL())}catch(e){}if(view!=='home')route('','fromL');joinOpen(m[1].toUpperCase());return true}
 
 /* ---- картки на головній: відкладене запрошення; тебе прибрали / co-op завершено ---- */
@@ -3224,6 +3246,7 @@ function coHere(){const l=view==='list'&&curL(),lid=l&&l.coop||null;if(lid===her
 setInterval(()=>{coHere();if(Object.keys(PRES).length&&!document.hidden){if(view==='list'&&curL()&&curL().coop)headCo()}},5000);
 
 QuestApp.coop=coopBridge;
+['get','store','apply'].forEach(k=>QuestApp[k]=tReal(QuestApp[k]));['ids','name','fresh','get','meta','apply','gone'].forEach(k=>coopBridge[k]=tReal(coopBridge[k]));
 // інша вкладка цього ж пристрою оновила co-op дані — підхоплюємо
 function coStorage(e){if(e.key==='quests-co'){CO=lsJ('quests-co',{});coRefresh()}else if(e.key==='quests-gone'||e.key==='quests-unread'){UNREAD=lsJ('quests-unread',{});if(view==='home')renderHome()}
   if(coWait&&coL(coWait))joinLanded(coWait)}
@@ -3252,15 +3275,10 @@ function introHTML(){
   const hasS=S.lists.some(l=>l.sample&&!l.archived);
   return `<div class="ib"><div class="iw">Quests <em>Wanted</em></div><div class="it2">${T('introT')}</div></div><p>${T('introP')}</p>
   <div class="row"><button class="pri" id="onTry">${T('introTry')} ›</button>${hasS?`<button class="lnk" id="smpClear">${T('introClean')}</button>`:''}</div>`}
-function onTry(){
-  lsSet(OK.card,'1');lsSet('quests-smp-ok','1');buzz(8);
-  const l=S.lists.find(x=>x.sample&&!x.archived&&x.pinned)||S.lists.find(x=>x.sample&&!x.archived)||S.lists.find(x=>!x.archived);
-  if(l)openList(l.id,'fromR');else newList();
-}
+const onTry=()=>{lsSet(OK.card,'1');buzz(8);tStart()};
 
-/* виконано квест → наступний крок */
+/* виконано квест → чи не час запропонувати вхід */
 function onDone(){
-  if(!lsGet(OK.check)){lsSet(OK.check,'1');coPick=0;coachOff();setTimeout(coach,1500);return}
   if(S.log.length>=3)setTimeout(coach,1500);
 }
 
@@ -3283,7 +3301,7 @@ const FIN={
   D:{flash:880,count:1310,html:st=>`<div class="st">${st}</div><div class="fl"></div><div class="intro" aria-hidden="true">${LAD}</div><div class="fw">
     <div class="wmw"><div class="band"></div><h2 class="wm"><span>${T('finA')}</span><span>${T('finB')}</span><div class="echo" aria-hidden="true"><span>${T('finA')}</span><span>${T('finB')}</span></div></h2></div><b class="stamp">CLEAR</b>
     <p class="fs">${T('finS')}</p>
-    <div class="ln">${[[S.xp,'XP'],[S.log.length,T('finQ')],[lv(S.xp).l,T('finL')]].map(([n,l])=>`<span><b data-n="${n}">0</b> ${l}</span>`).join('<i>·</i>')}</div>
+    <div class="ln"${S.log.length?"":" hidden"}>${[[S.xp,'XP'],[S.log.length,T('finQ')],[lv(S.xp).l,T('finL')]].map(([n,l])=>`<span><b data-n="${n}">0</b> ${l}</span>`).join('<i>·</i>')}</div>
     ${finGoH()}</div>`},
   C:{flash:250,count:1250,html:st=>`<div class="st">${st}</div><div class="fl"></div><div class="fw"><div class="dlg2">${RET}
     <div class="dh2">${LAD}<b>${T('finK')} · 100%</b></div>
@@ -3470,7 +3488,10 @@ function gPart(){
     setTimeout(()=>{b&&b.parentNode.classList.remove('nw');t&&t.parentNode.classList.remove('nw');b&&b.classList.remove('out');t&&t.classList.remove('out')},400)},900);
   gCarousel($('gItms'),items.map(q=>{const o=gOwn(sl).includes(q.k),vis=o||sl==='pro';
     return {n:vis?gN(q):'???',html:sl==='pro'?`<span class="sw" style="--b:${q.b};--c:${q.a}"></span>`:vis?GARSVG(GIC[q.k]):GARSVG(GIC.q),lk:!o,eq:eqk===q.k,nw:gIsNew(sl,q.k)}}),ii,i=>{GST.itm[sl]=i;gPart();gPreview()});
-  const t=sl==='pro'?p:gTheme(),sc=$('gScr');[['--ma',t.a],['--mb',t.b],['--mi',t.i],['--mc',t.c],['--mn',t.nn]].forEach(([k,v])=>sc.style.setProperty(k,v));
+  const t=sl==='pro'?p:gTheme(),sc=$('gScr');
+  /* квест, на якому грає ефект, стоїть у мокапі першим — інакше на телефоні його ховає футер */
+  {const r=$({n1:'gR3',n2:'gR1',boss:'gR2',pro:'gR1'}[sl]),f=sc.querySelector('.mr');if(f!==r)f.before(r)}
+ [['--ma',t.a],['--mb',t.b],['--mi',t.i],['--mc',t.c],['--mn',t.nn]].forEach(([k,v])=>sc.style.setProperty(k,v));
   const tm=sc.querySelector('.tapme');if(tm)tm.textContent=sl==='boss'?LG('тапни, щоб побачити бос на весь екран','tap to see the boss full screen'):LG('тапни, щоб повторити','tap to replay');
   ctx();
 }
@@ -3561,7 +3582,8 @@ function gUse(){
   const p=pool[Math.floor(Math.random()*pool.length)],el=$('gRow').children[GST.foc],sp=el.querySelector('.gspin'),d=el.querySelector('.dia');
   gBusy=true;gMoveFx();gInfo(true);sp.classList.add('go');
   [0,620,1050,1340,1560,1700].forEach(t=>setTimeout(()=>buzz(10),t));
-  setTimeout(()=>{
+  const tu=TUT,s0=TUT&&S;
+  setTimeout(()=>{if(tu!==TUT||tu&&s0!==S)return;   // туторіал почався, закінчився чи пішов далі, поки жетон крутився
     const g=G();if(!g.used.includes(c.m.id))g.used.push(c.m.id);if(!g.own[p.sl].includes(p.k))g.own[p.sl].push(p.k);(g.nw[p.sl]=g.nw[p.sl]||[]).push(p.k);
     gClaim={m:c.m,sl:p.sl,p,at:GST.foc};save(false);lsJset('qw-gar-seen',gUnused().map(m=>m.id));
     sp.classList.remove('go');void sp.offsetWidth;sp.classList.add('pop');
@@ -3666,7 +3688,7 @@ function renderUltra(){
 }
 
 function finale(v){
-  if($('fin'))return;coachOff();hideSign();hideBoss();$('lvup').classList.remove('show');
+  if($('fin'))return;hideSign();hideBoss();$('lvup').classList.remove('show');
   v=FIN[v]?v:FV;const V=FIN[v];
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,d=document.createElement('div');d.className='fin v'+v;d.id='fin';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',T('finA')+' '+T('finB'));
   const st=Array.from({length:14},(_,i)=>`<i style="top:${(i*53)%100}%;--t:${(.7+((i*37)%10)/12).toFixed(2)}s;--d:${(((i*29)%14)/10).toFixed(1)}s"></i>`).join('');
@@ -3688,57 +3710,13 @@ function finale(v){
 let FT=[];
 function closeFinale(){const d=$('fin');if(!d)return;FT.forEach(clearTimeout);FT=[];buzz(8);document.documentElement.style.overflow='';d.classList.add('out');setTimeout(()=>{d.remove();coach()},420)}
 
-/* ---- коучинг: одна підказка за раз, позначається лише дією користувача ---- */
-let COA=null,coPick=0;
-const peekOff=()=>document.querySelectorAll('.it.peek').forEach(e=>e.classList.remove('peek'));
-function coachOff(){peekOff();document.querySelectorAll('.coach,.cring').forEach(e=>e.remove());if(COA&&COA.row)COA.row.style.marginBottom='';COA=null}
-function coStep(){
-  if(document.querySelector('.sheet.show')||$('land')||$('fin'))return null;
-  if(view==='list'&&!lsGet(OK.check)){const cb=document.querySelector('#act .it:not(.dn) .cb');if(cb)return {k:'check',t:cb,txt:T('cCheck'),fx:false}}
-  if(view==='list'&&lsGet(OK.check)&&!lsGet(OK.rank)){const rk=coPick&&document.querySelector('#act .it.on:not(.dn) .rk');if(rk)return {k:'rank',t:rk,txt:T('cRank2'),fx:false,row:1};const r=document.querySelector('#act .it:not(.dn)');if(r)return {k:'rank',t:r,txt:T('cRank1'),fx:false,row:1,p1:1}}
-  if(TOUCH&&view==='list'&&lsGet(OK.rank)&&!lsGet(OK.back)&&!lsGet(OK.photo)&&!(curL()||{}).coop){const r=document.querySelector('#act .it:not(.dn)');if(r)return {k:'photo',t:r,txt:T('cPhoto'),fx:false,row:1,peek:1}}
-  if(view==='list'&&lsGet(OK.rank)&&!lsGet(OK.back))return {k:'back',t:$('dockBtn'),txt:T('cBack'),fx:true,up:true};
-  if(view==='home'&&lsGet(OK.check)&&!lsGet(OK.av))return {k:'av',t:$('hav'),txt:T('cAv'),fx:true};
-  if(view==='profile'&&lsGet(OK.check)&&!SY.user&&!SY.pending&&!lsGet(OK.psign)){const g=$('gIn');if(g)return {k:'psign',t:g,txt:T('cPSign'),fx:false}}
-  if(view==='profile'&&lsGet(OK.check)&&(SY.user||lsGet(OK.psign))&&!lsGet(OK.mine)&&!lsGet(OK.pback))return {k:'pback',t:$('dockBtn'),txt:T('cPBack'),fx:true,up:true};
-  if(view==='home'&&lsGet(OK.av)&&!SY.user&&!SY.pending&&!lsGet(OK.sign)&&!lsGet(OK.psign)&&S.log.length>=3)return {k:'sign'};
-  if(view==='home'&&lsGet(OK.av)&&lsGet(OK.card)&&!lsGet(OK.mine))return {k:'mine',t:$('dockBtn'),txt:T('cNew'),fx:true,up:true};
-  return null;
-}
+/* ---- пропозиція увійти: на головній після 3 виконаних квестів, один раз ---- */
 function coach(){
-  const s=coStep();
-  if(!s||s.k!=='sign')hideSign();
-  if(!s){coachOff();return}
-  if(s.k==='sign'){coachOff();showSign();return}
-  const r=s.t.getBoundingClientRect();if(!r.width){coachOff();return}
-  const same=COA&&COA.k===s.k&&COA.t===s.t&&COA.b.isConnected;
-  if(!same){coachOff();COA={k:s.k,t:s.t};
-    const ring=document.createElement('div');ring.className='cring'+(s.fx?' fx':'');
-    const b=document.createElement('div');b.className='coach '+(s.up?'up':'dn')+(s.fx?' fx':'');b.setAttribute('role','status');
-    b.innerHTML=`<span>${s.txt}</span>`+(s.ok?`<button class="cok">${T('ok')}</button>`:`<button class="cx" aria-label="${T('hintClose')}">${XSVG}</button>`);
-    b.onclick=e=>{if(e.target.closest('.cok,.cx')){lsSet(OK[s.k],'1');buzz(6);coachOff();setTimeout(coach,300)}};
-    (s.up?s.t.closest('.dock'):document.body).append(ring,b);COA.ring=ring;COA.b=b}
-  COA.p1=s.p1;if(s.peek&&!SW&&SWo!==s.t)s.t.classList.add('peek');
-  place(s);clearTimeout(COA.rp);const rp=n=>{COA.rp=setTimeout(()=>{if(COA&&COA.t===s.t&&s.t.isConnected){place(s);if(n)rp(n-1)}},180)};rp(4);
-}
-function place(s){
-  // підказка про кнопку футера живе в самому футері: на айфоні з клавіатурою чи панеллю браузера вони їдуть разом
-  const r=s.t.getBoundingClientRect(),dk=s.up&&s.t.closest('.dock').getBoundingClientRect(),ox=dk?-dk.left:s.fx?0:scrollX,oy=dk?-dk.top:s.fx?0:scrollY,p=4,{ring,b}=COA;
-  const pl=s.up?8:p,pr=s.up?16:p,pv=s.up?3:p;   // кнопка футера: рамка з повітрям, щоб не торкалась тексту
-  Object.assign(ring.style,{left:r.left+ox-pl+'px',top:r.top+oy-pv+'px',width:r.width+pl+pr+'px',height:r.height+2*pv+'px'});
-  const bw=b.offsetWidth,bh=b.offsetHeight,cx=r.left+r.width/2;
-  if(s.k==='check'||s.row){const row=s.t.closest('.it');if(row){row.style.marginBottom=bh+16+'px';COA.row=row}}
-  let x=Math.max(10,Math.min(innerWidth-bw-10,cx-bw/2));
-  b.style.left=x+ox+'px';b.style.top=(s.up?r.top-bh-14:r.bottom+12)+oy+'px';
-  b.style.setProperty('--ax',Math.max(10,Math.min(bw-20,cx-x-5))+'px');
-}
+  if(!TUT&&!document.querySelector('.sheet.show')&&!$('land')&&!$('fin')&&view==='home'&&lsGet(OK.card)&&!SY.user&&!SY.pending&&!lsGet(OK.sign)&&S.log.length>=3)showSign();else hideSign()}
 let coT=0;const coachSoon=()=>{clearTimeout(coT);coT=setTimeout(coach,60)};
-addEventListener('resize',coachSoon);
-{const _sa=setActive;setActive=function(...a){if(COA&&COA.p1)coPick=1;const v=_sa.apply(this,a);coachSoon();return v}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);coachSoon();return v}}
-{const _h=renderHome;renderHome=function(...a){if(lsGet(OK.rank))lsSet(OK.back,'1');const v=_h.apply(this,a);coachSoon();return v}}
-// профіль відкрили — підказку про аватар уже не треба
-{const _p=renderProfile;renderProfile=function(...a){if(lsGet(OK.check))lsSet(OK.av,'1');if(!lsGet(OK.prof)){lsSet(OK.prof,'1');renderAv()}coachOff();const v=_p.apply(this,a);coachSoon();return v}}
+{const _h=renderHome;renderHome=function(...a){const v=_h.apply(this,a);coachSoon();return v}}
+// профіль відкрили — червона крапка на аватарі вже не треба
+{const _p=renderProfile;renderProfile=function(...a){if(!TUT&&!lsGet(OK.prof)){lsSet(OK.prof,'1');renderAv()}const v=_p.apply(this,a);coachSoon();return v}}
 
 /* пропозиція увійти: після 3 виконаних квестів, один раз */
 function showSign(){if($('signc'))return;const d=document.createElement('div');d.className='signc';d.id='signc';d.setAttribute('role','dialog');
@@ -3748,7 +3726,7 @@ function showSign(){if($('signc'))return;const d=document.createElement('div');d
 function hideSign(){const d=$('signc');if(d)d.remove()}
 
 /* налаштування: «Як це працює» і «Встановити» */
-$('howRow').onclick=()=>{Object.values(OK).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});buzz(8);homeNow();setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)};
+$('howRow').onclick=()=>{buzz(8);tStart()};
 /* вікно з інструкцією встановлення: вкладки iPhone / Android, вибрана — за пристроєм (на компі — Android) */
 const ISV={sh:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg>',dots:'<svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg>',add:'<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',dl:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 7v5M9.5 9.5 12 12l2.5-2.5"/></svg>'};
 const INST={
@@ -3810,7 +3788,7 @@ function landLoop(first){LT.forEach(clearTimeout);LT=[];const L=$('ldL');if(!L)r
   LT.push(setTimeout(()=>{const s=document.createElement('b');s.className='stamp';s.textContent='CLEAR';L.append(s)},t));t+=2200;
   LT.push(setTimeout(()=>landLoop(),t));
 }
-function showLanding(){if($('land'))return;coachOff();hideSign();const d=document.createElement('div');d.className='land';d.id='land';d.setAttribute('role','dialog');d.setAttribute('aria-label','Quests Wanted');
+function showLanding(){if($('land'))return;hideSign();const d=document.createElement('div');d.className='land';d.id='land';d.setAttribute('role','dialog');d.setAttribute('aria-label','Quests Wanted');
   d.innerHTML=landHTML();d.insertAdjacentHTML('afterbegin',`<div class="st lst">${Array.from({length:8},(_,i)=>`<i style="top:${(i*61)%100}%;--t:${(1+((i*37)%10)/8).toFixed(2)}s;--d:${(((i*29)%20)/10).toFixed(1)}s"></i>`).join('')}</div>`);document.body.append(d);document.documentElement.style.overflow='hidden';landLoop(1);setTimeout(()=>{const g=$('landGo');g&&g.focus({preventScroll:true})},50);
   d.onclick=e=>{
     const lb=e.target.closest('#landLang [data-lang]');if(lb){if(lb.dataset.lang!==LANG)setLang(lb.dataset.lang);d.innerHTML=landHTML();landLoop(1);buzz(6);return}
@@ -3820,6 +3798,126 @@ function showLanding(){if($('land'))return;coachOff();hideSign();const d=documen
   }}
 function closeLanding(then){const d=$('land');if(!d){then&&then();return}LT.forEach(clearTimeout);document.documentElement.style.overflow='';then&&then();d.classList.add('out');setTimeout(()=>{d.remove();coach()},400)}
 {const _h=renderHome;renderHome=function(...a){const v=_h.apply(this,a);if(!lsGet(OK.card))showLanding();return v}}
+
+/* ===== ПАСИВНИЙ ТУТОРІАЛ =====
+   Поки TUT не null, S — тимчасовий навчальний стан у пам'яті: store(), save() і lsJset() нічого не пишуть,
+   тож справжні списки, XP і жетони не змінюються, навіть якщо закрити апку посередині. */
+let TI=0,TTK=null,TRAF=0,TDID=false;
+const TLID=901,TNEW=902;
+const tStill=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tState(o={}){
+  const q=[[LG('Відповісти на листи','Reply to emails'),1],[LG('Пробіжка 5 км','Run 5 km'),2],[LG('Прочитати 20 сторінок','Read 20 pages'),1],[LG('Здати квартальний звіт','Submit the quarterly report'),3]];
+  return {xp:o.xp||0,days:[today()],log:[],lists:[{id:TLID,title:LG('Навчальний список','Training list'),cat:'study',open:true,pinned:false,created:1,
+    items:q.map(([t,r],i)=>({id:9011+i,t,r,done:!!o.done&&!i,day:o.done&&!i?today():undefined,c:1}))}],gar:o.gar||{}};
+}
+const tq=s=>document.querySelector(s),tRow=i=>tq(`.it[data-id="${9011+i}"]`);
+// той самий список удруге не «в'їжджає» збоку
+const tList=()=>{route('list-'+TLID,view==='list'&&cur===TLID?'tstay':'fromR')};
+/* палець і паузи одного кроку; після переходу на інший крок (dead) демо тихо зупиняється */
+function tKit(){
+  const k={dead:false};const chk=()=>{if(k.dead)throw k};
+  k.wait=ms=>new Promise((ok,no)=>setTimeout(()=>k.dead?no(k):ok(),ms));
+  k.to=async(el,ms=520,dx=0)=>{chk();el=typeof el==='string'?tq(el):el;const f=$('tfing');if(!el||!f)return;if(!el.getClientRects().length){k.hide();return}const [x,y]=centre(el),still=tStill();
+    f.style.transition=still||!f.classList.contains('show')?'opacity .2s':`opacity .2s,transform ${ms}ms cubic-bezier(.4,0,.2,1)`;f.style.transform=`translate(${x+dx}px,${y}px)`;f.classList.add('show');await k.wait(still?200:ms+60)};
+  k.tap=async(el)=>{if(el)await k.to(el);const f=$('tfing');f.classList.add('tap');await k.wait(170);f.classList.remove('tap')};
+  k.hide=()=>{$('tfing')&&$('tfing').classList.remove('show')};
+  k.type=async(set,s)=>{for(let i=1;i<=s.length;i++){set(s.slice(0,i));await k.wait(tStill()?0:55)}};
+  return k;
+}
+const TSTEPS=[
+ {k:'check',spot:()=>TDID?tq('#hud'):tRow(0)&&!tRow(0).classList.contains('dn')&&tRow(0).querySelector('.cb'),
+  tx:()=>TDID?[LG('Є! Квест виконано','Nice! Quest complete'),LG('Ти отримуєш XP за кожен квест.','You earn XP for every quest.')]
+    :[LG('Натисни на квадрат, щоб виконати квест','Tap the box to complete the quest'),''],
+  on(){TDID=false;S=tState();tList()},
+  async demo(k){await k.wait(900);while(!TDID){await k.to(tRow(0).querySelector('.cb'));await k.wait(900);k.hide();await k.wait(1100)}}},
+ {k:'rank',spot:()=>tRow(1),tx:()=>[LG('Натисни на стрілки, щоб змінити ранг квесту','Tap the arrows to change the quest’s rank'),LG('Чи це складність чи пріоритет — вирішуєш ти.','Difficulty or priority? That’s up to you.')],
+  on(){S=tState({done:1,xp:10});S.lists[0].items[1].r=1;tList();setActive(9012)},
+  async demo(k){for(;;){await k.wait(900);for(let i=0;i<3;i++){if(active!==9012)setActive(9012);const b=tRow(1).querySelector('.rk');await k.tap(b);tRow(1).querySelector('.rk').click();await k.wait(1250)}}}},
+ {k:'photo',when:()=>TOUCH,spot:()=>tRow(1),tx:()=>[LG('Свайп вліво, щоб додати фото','Swipe the quest left to add a photo'),''],
+  on(){S=tState({done:1,xp:10});tList()},
+  async demo(k){for(;;){await k.wait(700);const li=tRow(1),sl=li.querySelector('.slide');await k.to(li,400,70);$('tfing').classList.add('tap');await k.wait(200);
+    li.classList.add('sw');sl.style.transition='transform .6s cubic-bezier(.4,0,.2,1)';sl.style.transform=`translateX(${-SWR}px)`;await k.to(li,600,-40);$('tfing').classList.remove('tap');await k.wait(500);
+    await k.tap(li.querySelector('.addimg'));await k.wait(900);k.hide();sl.style.transform='';await k.wait(650);li.classList.remove('sw')}}},
+ {k:'new',spot:()=>view==='home'&&S.lists.length>1?tq(`.lc[data-id="${TNEW}"]`):view==='list'?($('act').querySelector('.it')||$('title')):$('dockBtn'),
+  tx:()=>[LG('Натисни «Новий список», щоб створити свій','Tap “New list” to create your own'),LG('Кнопка «Назад» повертає до всіх списків.','The “Back” button returns you to all your lists.')],
+  on(){S=tState({done:1,xp:10});route('')},
+  async demo(k){for(;;){await k.wait(900);await k.tap('#dockBtn');
+    S.lists.push({id:TNEW,title:'',cat:'home',open:true,created:Date.now(),items:[]});route('list-'+TNEW,'fromR');k.hide();await k.wait(500);
+    const l=S.lists[1];await k.type(s=>{l.title=s;$('title').value=s;fit($('title'))},LG('Плани на вихідні','Weekend plans'));await k.wait(300);
+    l.items.push({id:9021,t:'',r:1,done:false,c:1});render(9021);await k.type(s=>{l.items[0].t=s;render()},LG('Пікнік із друзями','Picnic with friends'));await k.wait(700);
+    await k.tap('#dockBtn');route('');k.hide();await k.wait(2400);S.lists.length=1;route('')}}},
+ {k:'sign',when:()=>!SY.user,spot:()=>view==='profile'?$('gIn'):$('hav'),tx:()=>[LG('Натисни на профіль і увійди через Google','Tap your profile and sign in with Google'),LG('Тоді списки будуть на всіх твоїх пристроях.','Your lists will be on all your devices.')],
+  on(){S=tState({done:1,xp:10});route('')},
+  async demo(k){for(;;){await k.wait(900);await k.tap('#hav');route('profile','fromR');await k.wait(700);await k.tap('#gIn');k.hide();await k.wait(2200);route('')}}},
+ {k:'xp',spot:()=>$('hud'),tx:()=>[LG('Виконуй квести — отримуй XP','Complete quests, earn XP'),LG('Качай рівень і отримуй нові круті ефекти.','Level up and get cool new effects.')],
+  on(){S=tState({xp:xpAtLv(3)-70});tList()},
+  async demo(k){for(;;){S=tState({xp:xpAtLv(3)-70});tList();await k.wait(1000);
+    for(const i of [0,1,3]){const li=tRow(i),cb=li.querySelector('.cb'),x=XP[S.lists[0].items[i].r],was=lv(S.xp).l;await k.tap(cb);li.classList.add('chk');floatTxt(cb,'+'+x+' XP');await k.wait(250);
+      S.xp+=x;hud();replay($('seg'),'glow');if(lv(S.xp).l>was){replay($('lvbox'),'lvl');sparks(...centre($('lvbox')),24,70,['#ffb02e','#fff3c4'])}await k.wait(900)}
+    k.hide();await k.wait(1800)}}},
+ {k:'token',spot:()=>view==='garage'?[tq('.gstage'),$('gInfo')]:$('htk'),tx:()=>[LG('Міняй жетони на нові деталі','Swap tokens for new parts'),LG('Жетони дають за рівні та нітро-серії (дні підряд).','You get tokens for levels and nitro streaks (days in a row).')],
+  on(){this.st();route('')},
+  st(){gBusy=false;gClaim=null;S=tState({xp:xpAtLv(3)+15,done:1,gar:{own:{n1:ROWFX.map(p=>p.k).filter(k=>k!=='nitro'),boss:GPOOL.boss.map(p=>p.k)}}})},
+  async demo(k){for(;;){await k.wait(900);await k.tap('#htk');route('tokens','fromR');await k.wait(800);await k.tap('.gcard');k.hide();gUse();await k.wait(4600);this.st();route('')}}},
+ {k:'garage',spot:()=>view==='garage'?(TGA&&tq('#gAct .btn')?tq('#gAct .btn'):[$('gItms'),$('gScr')]):$('garOpen'),tx:()=>[LG('Встановлюй нові ефекти в Гаражі','Install new effects in the Garage'),LG('Там зібрані всі відкриті деталі: ефекти виконання квестів і анімації босів.','All your unlocked parts are there: quest completion effects and boss animations.')],
+  on(){this.st();route('profile');this.see()},
+  st(){TGA=false;GST={cat:0,itm:{},foc:0};S=tState({xp:xpAtLv(3)+15,done:1,gar:{used:['l3'],own:{n1:['sweep','boost','nitro'],boss:['cops']}}})},
+  see(){const g=$('garOpen');if(g)scrollTo(0,Math.max(0,g.getBoundingClientRect().top+scrollY-110))},
+  async demo(k){for(;;){await k.wait(1100);await k.tap('#garOpen');route('garage','fromR');{const c=$('gCat');scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-62))}k.hide();await k.wait(1500);
+    for(let i=0;i<2;i++){await k.tap('#gItms .arr.r');$('gItms')._go(1);await k.wait(1300)}
+    TGA=true;await k.tap('#gEq');$('gEq')&&$('gEq').click();await k.wait(700);k.hide();await k.wait(1900);this.st();route('profile');this.see()}}}
+];
+let TVK=null,TOFF=0,TGA=false,TLIST=[];
+function tStart(){
+  if(TUT)return;if($('fin'))closeFinale();hideSign();fxClose();const a=document.activeElement;a&&a.blur&&a.blur();
+  if(cur!=null)cleanup(cur);cur=null;freshFromStore();if(!QuestApp.stale())store();
+  // пропозиція увійти після 3 квестів (sign) лишається
+  Object.entries(OK).forEach(([k,v])=>{if(k!=='sign')lsSet(v,'1')});lsSet('quests-smp-ok','1');lsSet(HINT_K,'1');
+  TREAL=S;TUT={mute:true};TLIST=TSTEPS.filter(s=>!s.when||s.when());TI=0;
+  try{history.pushState({qw:depth()+1},'',location.hash||undefined)}catch(e){}
+  const d=document.createElement('div');d.id='tutw';
+  d.innerHTML=`<div id="tut"></div><div class="tspot" id="tspot"></div><div class="tfing" id="tfing"><i></i></div>
+    <div class="tcard" role="dialog" aria-label="${LG('Туторіал','Tutorial')}"><div class="ttop"><span id="tnum"></span><span class="tbar" id="tbar" aria-hidden="true">${'<i></i>'.repeat(TLIST.length)}</span><button class="tskip" id="tskip">${LG('Пропустити','Skip')}</button></div>
+    <div class="ttx" id="ttx" aria-live="polite"></div><div class="tbtns"><button class="tprev" id="tprev" aria-label="${LG('Попередній крок','Previous step')}"><svg class="ic" viewBox="0 0 24 24" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button><button class="tnext" id="tnext"></button></div></div>`;
+  document.body.append(d);document.body.classList.add('tuton');$('wrap').inert=true;tq('.dock').inert=true;
+  $('tnext').onclick=tNext;$('tprev').onclick=()=>tGo(TI-1);$('tskip').onclick=()=>tEnd(false);
+  // єдина справжня дія: галочка першого кроку. Решта тапів повз картку нічого не робить
+  $('tut').onclick=e=>{if(TLIST[TI].k!=='check'||TDID)return;const li=tRow(0),r=li&&li.querySelector('.cb').getBoundingClientRect();
+    if(r&&e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10)tTick()};
+  // апка під туторіалом слухає document (тап повз квест знімає виділення, закриває меню) — до неї дотики не доходять
+  ['pointerdown','mousedown','touchstart','click'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()));
+  $('tut').addEventListener('wheel',e=>e.preventDefault(),{passive:false});$('tut').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  tGo(0);tFollow();setTimeout(()=>$('tnext')&&$('tnext').focus({preventScroll:true}),60);
+}
+function tTick(){const li=tRow(0);if(TDID||!li)return;TDID=true;$('tfing').classList.remove('show');TUT.mute=false;complete(item(li),li);TUT.mute=true;tText()}
+function tText(){const s=TLIST[TI],[h,p]=s.tx();$('ttx').innerHTML=`<b>${h}</b>${p?`<p>${p}</p>`:''}`;$('tnum').textContent=`${TI+1}/${TLIST.length}`;
+  [...$('tbar').children].forEach((x,i)=>x.classList.toggle('on',i<=TI));$('tprev').hidden=!TI;$('tnext').innerHTML=TI===TLIST.length-1?GARSVG(GIC.flag)+LG('Завершити','Finish'):LG('Далі','Next')}
+function tGo(i){
+  if(!TUT||i<0||i>=TLIST.length)return;if(TTK)TTK.dead=true;TI=i;const s=TLIST[i],k=TTK=tKit();k.hide();$('tfing').classList.remove('tap');gBusy=false;gClaim=null;scrollTo(0,0);
+  document.querySelectorAll('.qfx,.float').forEach(e=>e.remove());
+  s.on();tText();s.demo(k).catch(e=>{if(e!==k)console.error(e)})}
+function tNext(){buzz(6);
+  if(TLIST[TI].k==='check'&&!TDID){if(TTK.auto){tGo(1);return}   // другий «Далі» поспіль не чекає на галочку
+    TTK.dead=true;const n=TTK=tKit();n.auto=true;(async()=>{const c=tRow(0).querySelector('.cb');await n.to(c,320);await n.tap();tTick();await n.wait(1100);tGo(1)})().catch(()=>{});return}
+  if(TI===TLIST.length-1)tEnd(true);else tGo(TI+1)}
+/* рамка щокадру стоїть на своїй цілі, тому не «від'їжджає» */
+function tFollow(){if(!TUT)return;let a=[];try{a=[].concat(TLIST[TI].spot()).filter(e=>e&&e.isConnected).map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width)}catch(e){}
+  /* екран саме в'їжджає — рамку ховаємо (затемнення лишається) й ставимо одразу на місце, коли він зупинився */
+  const sp=$('tspot'),vk=viewKey(),mv=vk!==TVK||a.some(x=>{const v=x[0].closest('.view');return v&&v.getAnimations().length});TVK=vk;
+  if(mv||!a.length){sp.classList.add('off');TOFF=4}
+  else if(TOFF>0)TOFF--;   // кілька кадрів, щоб розкладка й прокрутка встигли
+  if(a.length&&!mv&&!TOFF){const p=4,m=(f,k)=>f(...a.map(x=>x[1][k])),bot=a[0][0].closest('.dock')?innerHeight-2:tq('.tcard').getBoundingClientRect().top-8;   // під картку рамка не заходить
+    const l=Math.max(2,m(Math.min,'left')-p),t=Math.max(2,m(Math.min,'top')-p),x=Math.min(innerWidth-2,m(Math.max,'right')+p),b=Math.min(bot,m(Math.max,'bottom')+p);
+    if(b>t){Object.assign(sp.style,{left:l+'px',top:t+'px',width:x-l+'px',height:b-t+'px'});if(sp.classList.contains('off')){sp.style.transition='none';sp.classList.remove('off');void sp.offsetWidth;sp.style.transition=''}}}
+  TRAF=requestAnimationFrame(tFollow)}
+function tEnd(fin){
+  if(!TUT)return;if(TTK)TTK.dead=true;cancelAnimationFrame(TRAF);$('tutw').remove();document.body.classList.remove('tuton');$('wrap').inert=false;tq('.dock').inert=false;
+  S=TREAL;TREAL=null;TUT=null;gBusy=false;gClaim=null;GST={cat:0,itm:{},foc:0};HOLD={};cur=null;scrollTo(0,0);homeNow();
+  coRefresh();if(fin)finale();else if(fin===false)showSnack(LG('Туторіал є в профілі','The tutorial is in your profile'))}
+/* системна «назад» = попередній крок, з першого кроку — вихід */
+function tBack(){if(TI){try{history.pushState({qw:depth()+1},'')}catch(e){}tGo(TI-1)}else tEnd(false)}
+// клавіші не доходять до апки під туторіалом (там є свої скорочення); Enter, пробіл і Tab на кнопках картки працюють
+addEventListener('keydown',e=>{if(!TUT)return;e.stopImmediatePropagation();if(e.metaKey||e.ctrlKey||e.altKey)return;const f={Escape:()=>tEnd(false),ArrowRight:tNext,ArrowLeft:()=>tGo(TI-1)}[e.key];if(f){e.preventDefault();f()}},true);
 
 {const h0=firstView();initHistory(h0);route(h0,'fromL')}
 if(inv0)setTimeout(()=>joinOpen(inv0[1].toUpperCase()),300);
